@@ -31,10 +31,10 @@
   let departures = $derived(drivers.filter((d) => d.destination === to));
   const quick = [
     ['My Bookings', '', '/my-bookings', 'M6 2h9l5 5v15H6zm8 1.500V8h4.500zM9 12h8v2H9zm0 4h8v2H9z'],
-    ['Track Trip', '', '/home', 'M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.500A2.500 2.500 0 119.500 9 2.500 2.500 0 0112 11.500z'],
-    ['Wallet', '₦12,500', '/home', 'M3 6a2 2 0 012-2h13v3h2v13H5a2 2 0 01-2-2zm14 7a1.500 1.500 0 100 3 1.500 1.500 0 000-3z'],
-    ['Support', '', '/home', 'M12 2a8 8 0 00-8 8v6a3 3 0 003 3h1v-7H6v-2a6 6 0 0112 0v2h-2v7h3v1h-5v2h5a3 3 0 003-3v-9a8 8 0 00-8-8z'],
-    ['Profile', '', '/home', 'M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-5 0-9 2.500-9 6v2h18v-2c0-3.500-4-6-9-6z']
+    ['Track Trip', '', '/trips', 'M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.500A2.500 2.500 0 119.500 9 2.500 2.500 0 0112 11.500z'],
+    ['Wallet', '', '/wallet', 'M3 6a2 2 0 012-2h13v3h2v13H5a2 2 0 01-2-2zm14 7a1.500 1.500 0 100 3 1.500 1.500 0 000-3z'],
+    ['Support', '', '/support', 'M12 2a8 8 0 00-8 8v6a3 3 0 003 3h1v-7H6v-2a6 6 0 0112 0v2h-2v7h3v1h-5v2h5a3 3 0 003-3v-9a8 8 0 00-8-8z'],
+    ['Profile', '', '/profile', 'M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-5 0-9 2.500-9 6v2h18v-2c0-3.500-4-6-9-6z']
   ];
 </script>
 
@@ -84,7 +84,7 @@
           <span>{pax} Passenger{pax > 1 ? 's' : ''}</span><i>⌄</i>
           <select bind:value={pax} aria-label="Passengers">{#each [1, 2, 3, 4, 5, 6] as n}<option value={n}>{n}</option>{/each}</select></label>
       </div>
-      <a class="go" href="/search?to={to}"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#fff" stroke-width="2.500"><circle cx="10" cy="10" r="6.500" /><path d="M15 15l6 6" /></svg>Search Buses</a>
+      <a class="go" href="/search?to={to}&date={date}&pax={pax}"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#fff" stroke-width="2.500"><circle cx="10" cy="10" r="6.500" /><path d="M15 15l6 6" /></svg>Search Buses</a>
     </section>
 
     <section>
@@ -109,7 +109,7 @@
             <p class="r">Lagos <span>→</span> {destName(dr.destination)}</p>
             {#if dr.plate}<p class="m">🚌 {dr.plate}</p>{/if}
           </div>
-          <div class="buy"><a href="/booking?driver={dr.id}">Book Seat</a></div>
+          <div class="buy"><a href="/booking?driver={dr.id}&date={date}&pax={pax}">Book Seat</a></div>
         </div>
       {:else}
         <p class="empty">No drivers going to {destName(to)} right now.</p>

@@ -12,7 +12,7 @@
 
   let allowed = $state(false);
   let drivers = $state([]);
-  let form = $state({ name: '', email: '', password: '', phone: '', plate: '', destination: DESTINATIONS[0].id });
+  let form = $state({ name: '', email: '', password: '', phone: '', plate: '', fare: '', seats: 18, destination: DESTINATIONS[0].id });
   let busy = $state(false);
   let msg = $state('');
   let err = $state('');
@@ -36,7 +36,7 @@
     try {
       await createDriver({ ...form, email: form.email.trim() });
       msg = `Driver account created for ${form.name}.`;
-      form = { name: '', email: '', password: '', phone: '', plate: '', destination: form.destination };
+      form = { name: '', email: '', password: '', phone: '', plate: '', fare: '', seats: 18, destination: form.destination };
     } catch (x) {
       err = x?.code === 'auth/email-already-in-use' ? 'That email already has an account.' : x?.message ?? 'Could not create driver.';
     }
@@ -57,6 +57,8 @@
         <label>Temporary password<input bind:value={form.password} type="text" required minlength="6" /></label>
         <label>Phone<input bind:value={form.phone} type="tel" /></label>
         <label>Bus plate number<input bind:value={form.plate} /></label>
+        <label>Fare per seat (₦)<input bind:value={form.fare} type="number" min="1" required /></label>
+        <label>Number of seats<input bind:value={form.seats} type="number" min="1" max="60" required /></label>
         <label>Destination
           <select bind:value={form.destination}>{#each DESTINATIONS as d}<option value={d.id}>Lagos → {d.name}</option>{/each}</select>
         </label>
@@ -67,12 +69,12 @@
       <div class="panel">
         <h3>All drivers ({drivers.length})</h3>
         <table>
-          <thead><tr><th>Name</th><th>Destination</th><th>Plate</th><th>Status</th></tr></thead>
+          <thead><tr><th>Name</th><th>Destination</th><th>Fare</th><th>Seats</th><th>Plate</th><th>Status</th></tr></thead>
           <tbody>
             {#each drivers as d (d.id)}
-              <tr><td>{d.name}</td><td>{destName(d.destination)}</td><td>{d.plate || '—'}</td>
+              <tr><td>{d.name}</td><td>{destName(d.destination)}</td><td>{d.fare ? '₦' + d.fare.toLocaleString() : '—'}</td><td>{d.seats ?? 18}</td><td>{d.plate || '—'}</td>
                 <td><button class="chip" class:off={!d.active} onclick={() => toggle(d)}>{d.active ? 'Active' : 'Disabled'}</button></td></tr>
-            {:else}<tr><td colspan="4" class="muted">No drivers yet.</td></tr>{/each}
+            {:else}<tr><td colspan="6" class="muted">No drivers yet.</td></tr>{/each}
           </tbody>
         </table>
       </div>

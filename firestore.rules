@@ -23,5 +23,28 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isAdmin();
     }
+
+    // seat claims: public read so seat maps show taken seats; create-only (atomic with the booking)
+    match /seatClaims/{id} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow update: if isAdmin();
+    }
+
+    match /bookings/{id} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.status == 'pending';
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid
+                    || resource.data.driverId == request.auth.uid || isAdmin());
+      allow update: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+                    && request.resource.data.status == 'cancelled');
+    }
+
+    match /supportMessages/{id} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow read: if isAdmin();
+    }
   }
 }
