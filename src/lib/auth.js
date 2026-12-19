@@ -11,7 +11,6 @@ import {
 
 const HOME_BY_ROLE = {
   admin: '/web/admin',
-  operator: '/web/operator',
   driver: '/driver'
 };
 

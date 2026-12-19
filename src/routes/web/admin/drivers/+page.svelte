@@ -8,7 +8,7 @@
   import { DESTINATIONS, destName } from '$lib/routes';
   import { createDriver } from '$lib/drivers';
 
-  const nav = [['Admin Panel', '/web/admin', '▦'], ['Drivers', '/web/admin/drivers', '🚌'], ['Users', '/web/admin', '☺'], ['Reports', '/web/admin', '▤'], ['Settings', '/web/admin', '⚙']];
+  const nav = [['Admin Panel', '/web/admin', '▦'], ['Drivers', '/web/admin/drivers', '🚌']];
 
   let allowed = $state(false);
   let drivers = $state([]);
