@@ -1,35 +1,34 @@
 <script>
   import { onMount } from 'svelte';
-  import { auth } from '$lib/firebase';
+  import { auth, db } from '$lib/firebase';
   import { onAuthStateChanged } from 'firebase/auth';
+  import { collection, onSnapshot, query, where } from 'firebase/firestore';
   import GreenBus from '$lib/components/GreenBus.svelte';
   import BottomNav from '$lib/components/BottomNav.svelte';
+  import { ORIGIN, DESTINATIONS, SEED_DRIVERS, destName } from '$lib/routes';
 
   let name = $state('Traveler');
   let photo = $state('');
-  let from = $state({ city: 'Lagos', park: 'Jibowu Park' });
-  let to = $state({ city: 'Enugu', park: 'Main Park' });
-  let date = $state('2026-04-26');
+  let to = $state(DESTINATIONS[0].id);
+  let date = $state(new Date().toISOString().slice(0, 10));
   let pax = $state(1);
+  let drivers = $state(SEED_DRIVERS);
 
-  onMount(() =>
-    onAuthStateChanged(auth, (u) => {
+  onMount(() => {
+    const offAuth = onAuthStateChanged(auth, (u) => {
       if (u?.displayName) name = u.displayName.split(' ')[0];
       if (u?.photoURL) photo = u.photoURL;
-    })
-  );
+    });
+    const offDrivers = onSnapshot(
+      query(collection(db, 'drivers'), where('active', '==', true)),
+      (snap) => { const list = snap.docs.map((d) => ({ id: d.id, ...d.data() })); if (list.length) drivers = list; },
+      () => {}
+    );
+    return () => { offAuth(); offDrivers(); };
+  });
 
-  const swap = () => ([from, to] = [to, from]);
-  let dateLabel = $derived(
-    new Date(date + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
-  );
-
-  const dests = [
-    ['Abuja', '₦18,000', ['#8ec3ee', '#5b9a5a']],
-    ['Benin City', '₦16,000', ['#f0b79a', '#b24a3c']],
-    ['Enugu', '₦17,000', ['#a9d3f0', '#c4573f']],
-    ['Port Harcourt', '₦20,000', ['#b7dcf3', '#7a8f3a']]
-  ];
+  let dateLabel = $derived(new Date(date + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }));
+  let departures = $derived(drivers.filter((d) => d.destination === to));
   const quick = [
     ['My Bookings', '', '/my-bookings', 'M6 2h9l5 5v15H6zm8 1.500V8h4.500zM9 12h8v2H9zm0 4h8v2H9z'],
     ['Track Trip', '', '/home', 'M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.500A2.500 2.500 0 119.500 9 2.500 2.500 0 0112 11.500z'],
@@ -73,10 +72,10 @@
     <section class="search">
       <div class="route">
         <div class="pt"><svg viewBox="0 0 24 24" width="34" height="34" fill="#14804a"><path d="M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.500A2.500 2.500 0 119.500 9 2.500 2.500 0 0112 11.500z" /></svg>
-          <div><small>From</small><b>{from.city}</b><span>({from.park})</span></div></div>
-        <div class="pt"><svg viewBox="0 0 24 24" width="34" height="34" fill="#e53935"><path d="M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.500A2.500 2.500 0 119.500 9 2.500 2.500 0 0112 11.500z" /></svg>
-          <div><small>To</small><b>{to.city}</b><span>({to.park})</span></div></div>
-        <button class="swap" onclick={swap} aria-label="Swap">⇄</button>
+          <div><small>From</small><b>{ORIGIN.city}</b></div></div>
+        <label class="pt"><svg viewBox="0 0 24 24" width="34" height="34" fill="#e53935"><path d="M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.500A2.500 2.500 0 119.500 9 2.500 2.500 0 0112 11.500z" /></svg>
+          <div><small>To</small><b>{destName(to)}</b><span>(Tap to change)</span></div>
+          <select bind:value={to} aria-label="Destination">{#each DESTINATIONS as d}<option value={d.id}>{d.name}</option>{/each}</select></label>
       </div>
       <div class="opts">
         <label><svg viewBox="0 0 24 24" width="30" height="30" fill="#14602b"><path d="M5 4h2V2h2v2h6V2h2v2h2a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2zm0 6v10h14V10zm3 2h2v2H8zm4 0h2v2h-2zm4 0h2v2h-2z" /></svg>
@@ -85,41 +84,36 @@
           <span>{pax} Passenger{pax > 1 ? 's' : ''}</span><i>⌄</i>
           <select bind:value={pax} aria-label="Passengers">{#each [1, 2, 3, 4, 5, 6] as n}<option value={n}>{n}</option>{/each}</select></label>
       </div>
-      <a class="go" href="/search"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#fff" stroke-width="2.500"><circle cx="10" cy="10" r="6.500" /><path d="M15 15l6 6" /></svg>Search Buses</a>
-    </section>
-
-    <section class="offer">
-      <svg viewBox="0 0 64 64" width="74" aria-hidden="true"><rect x="8" y="26" width="48" height="32" rx="4" fill="#f5a524" /><rect x="5" y="18" width="54" height="12" rx="3" fill="#f98f1a" /><rect x="28" y="18" width="8" height="40" fill="#e53935" /><path d="M32 18c-8-12-18-4-8 0zM32 18c8-12 18-4 8 0z" fill="#e53935" /></svg>
-      <div><b>Special Offer!</b><p>Get 10% off on Lagos → Enugu trips</p></div>
-      <a href="/search">Book Now <span>›</span></a>
+      <a class="go" href="/search?to={to}"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#fff" stroke-width="2.500"><circle cx="10" cy="10" r="6.500" /><path d="M15 15l6 6" /></svg>Search Buses</a>
     </section>
 
     <section>
-      <div class="head"><h2>Popular Destinations</h2><a href="/search">See all →</a></div>
-      <div class="dests">
-        {#each dests as [n, p, [a, b]]}
-          <a class="d" href="/search">
-            <div class="img" style="background: linear-gradient({a} 55%, {b})">
-              <svg viewBox="0 0 80 50" width="80" aria-hidden="true"><path d="M8 50V30l10-12 10 12v20zM34 50V22l8-14 8 14v28zM56 50V32l8-10 8 10v18z" fill="rgba(255,255,255,.75)" /></svg>
-            </div>
-            <b>{n}</b><span>from {p}</span>
-          </a>
+      <div class="head"><h2>Our Destinations</h2></div>
+      <div class="two">
+        {#each DESTINATIONS as d}
+          <button class="dest" class:on={to === d.id} onclick={() => (to = d.id)}>
+            <svg viewBox="0 0 80 50" width="70" aria-hidden="true"><path d="M8 50V30l10-12 10 12v20zM34 50V22l8-14 8 14v28zM56 50V32l8-10 8 10v18z" fill="rgba(255,255,255,.8)" /></svg>
+            <b>{d.name}</b><span>from Lagos</span>
+          </button>
         {/each}
       </div>
     </section>
 
     <section>
-      <div class="head"><h2>Upcoming Departures</h2><a href="/search">See all →</a></div>
-      <div class="dep">
-        <div class="pic"><GreenBus /></div>
-        <div class="info">
-          <p class="op"><svg viewBox="0 0 24 24" width="22" height="22" fill="#14804a"><path d="M12 2l3 2 3.500-.5L19 7l2.500 2.500L20 13l1 3.500L18 18l-1 3.500L13.500 21 12 23l-1.500-2L7 21.500 6 18l-3-1.500L4 13 2.500 9.500 5 7l.5-3.500L9 4zm-1 14l6-6-1.500-1.500L11 13l-2-2-1.500 1.500z" /></svg> ABC Transport</p>
-          <p class="r">Lagos <span>→</span> Enugu</p>
-          <p class="m">◷ 5:30 PM • Sat, Apr 26</p>
-          <p class="m">👥 42 seats left</p>
+      <div class="head"><h2>Upcoming Departures</h2><span class="tonote">Lagos → {destName(to)}</span></div>
+      {#each departures as dr (dr.id)}
+        <div class="dep">
+          <div class="pic"><GreenBus /></div>
+          <div class="info">
+            <p class="op">Driver: {dr.name}</p>
+            <p class="r">Lagos <span>→</span> {destName(dr.destination)}</p>
+            {#if dr.plate}<p class="m">🚌 {dr.plate}</p>{/if}
+          </div>
+          <div class="buy"><a href="/booking?driver={dr.id}">Book Seat</a></div>
         </div>
-        <div class="buy"><b>₦35,000</b><a href="/booking">Book Seat</a></div>
-      </div>
+      {:else}
+        <p class="empty">No drivers going to {destName(to)} right now.</p>
+      {/each}
     </section>
 
     <section class="quick">
@@ -132,7 +126,7 @@
     </section>
 
     <BottomNav active="home" />
-  </main>
+    </main>
 </div>
 
 <style>
@@ -172,4 +166,10 @@
   .buy { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; } .buy b { color: #14602b; font-size: 25px; } .buy a { background: #f57c10; color: #fff; font-weight: 700; padding: 12px 18px; border-radius: 30px; font-size: 18px; }
   .quick { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding: 0 10px; }
   .quick a { background: #eaf6ee; border: 1px solid #d5eadd; border-radius: 22px; padding: 14px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; font-size: 15px; font-weight: 500; min-height: 120px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px 14px 0; }
+  .dest { background: linear-gradient(160deg, #8ec3ee, #3f9a56); color: #fff; border-radius: 22px; padding: 16px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 20px; border: 3px solid transparent; }
+  .dest span { font-size: 14px; opacity: .9; } .dest.on { border-color: #f57c10; box-shadow: 0 6px 16px rgba(20,96,43,.3); }
+  .tonote { color: #14602b; font-weight: 700; font-size: 15px; } .empty { margin: 12px 16px; color: #6b7a77; }
+  .pt select { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; } label.pt { position: relative; }
+  .buy { align-self: center; }
 </style>

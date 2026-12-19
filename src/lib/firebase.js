@@ -3,7 +3,7 @@ import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 import { env } from '$env/dynamic/public';
 
-const firebaseConfig = {
+export const firebaseConfig = {
   apiKey: env.PUBLIC_FIREBASE_API_KEY,
   authDomain: env.PUBLIC_FIREBASE_AUTH_DOMAIN,
   projectId: env.PUBLIC_FIREBASE_PROJECT_ID,

@@ -1,7 +1,7 @@
 <script>
   import WebShell from '$lib/components/WebShell.svelte';
   import LineChart from '$lib/components/LineChart.svelte';
-  const nav = [['Admin Panel', '/web/admin', '▦'], ['Users', '/web/admin', '☺'], ['Operators', '/web/admin', '🚌'], ['Reports', '/web/admin', '▤'], ['Transactions', '/web/admin', '$'], ['Settings', '/web/admin', '⚙'], ['Support', '/web/admin', '?']];
+  const nav = [['Admin Panel', '/web/admin', '▦'], ['Users', '/web/admin', '☺'], ['Drivers', '/web/admin/drivers', '🚌'], ['Reports', '/web/admin', '▤'], ['Transactions', '/web/admin', '$'], ['Settings', '/web/admin', '⚙'], ['Support', '/web/admin', '?']];
   const stats = [['Total Users', '125K'], ['Operators', '2.5K'], ['Total Revenue', '$1.2M']];
   const activity = [['New operator', '2 min ago'], ['New booking', '3 min ago'], ['User registered', '5 min ago']];
 </script>

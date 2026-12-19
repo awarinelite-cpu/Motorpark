@@ -11,7 +11,8 @@ import {
 
 const HOME_BY_ROLE = {
   admin: '/web/admin',
-  operator: '/web/operator'
+  operator: '/web/operator',
+  driver: '/driver'
 };
 
 /** Where a signed-in user lands. Role lives in Firestore: users/{uid}.role */

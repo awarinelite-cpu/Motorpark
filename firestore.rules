@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      // a user may only create their own doc as a passenger
+      allow create: if isAdmin() ||
+        (signedIn() && request.auth.uid == uid && request.resource.data.role == 'passenger');
+      // nobody but an admin can change a role
+      allow update: if isAdmin() ||
+        (signedIn() && request.auth.uid == uid && request.resource.data.role == resource.data.role);
+      allow delete: if isAdmin();
+    }
+
+    // public driver list (name + destination) shown to passengers
+    match /drivers/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}
