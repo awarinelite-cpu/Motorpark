@@ -1,55 +1,63 @@
 <script>
-  import PhoneFrame from '$lib/components/PhoneFrame.svelte';
-  import TabBar from '$lib/components/TabBar.svelte';
-  import Bus from '$lib/components/Bus.svelte';
+  import { onMount } from 'svelte';
+  import { goto } from '$app/navigation';
+  import AppPage from '$lib/components/AppPage.svelte';
+  import { destName } from '$lib/routes';
+  import { listenMyBookings, naira } from '$lib/data';
+  import { user } from '$lib/session';
+  import { cancelBooking } from '$lib/bookings';
+
+  let all = $state([]);
   let tab = $state('Upcoming');
-  const all = [
-    { when: 'Upcoming', route: 'New York → Boston', date: 'Sat, Apr 26 • 10:00 AM', id: 'BG123456' },
-    { when: 'Past', route: 'Boston → New York', date: 'Fri, Mar 14 • 08:30 AM', id: 'BG118204' }
-  ];
-  let shown = $derived(all.filter((b) => b.when === tab));
+  let busyId = $state('');
+  const today = new Date().toISOString().slice(0, 10);
+
+  $effect(() => {
+    if ($user === null) goto('/login');
+    if ($user) return listenMyBookings($user.uid, (l) => (all = l));
+  });
+
+  let shown = $derived(
+    all.filter((b) =>
+      tab === 'Cancelled' ? b.status === 'cancelled' : tab === 'Upcoming' ? b.status !== 'cancelled' && b.date >= today : b.status !== 'cancelled' && b.date < today
+    )
+  );
+  async function cancel(b) {
+    if (!confirm('Cancel this booking?')) return;
+    busyId = b.id;
+    try { await cancelBooking(b); } catch { alert('Could not cancel. Try again.'); }
+    busyId = '';
+  }
 </script>
 
-<PhoneFrame>
-  <div class="page">
-    <div class="top"><a href="/home">←</a><b>My Bookings</b></div>
-    <div class="tabs">
-      {#each ['Upcoming', 'Past'] as t}
-        <button class:on={tab === t} onclick={() => (tab = t)}>{t}</button>
-      {/each}
-    </div>
-    <div class="list">
-      {#each shown as b}
-        <div class="card">
-          <div class="img"><Bus width={170} /></div>
-          <div class="body">
-            <b>{b.route}</b>
-            <span>{b.date}</span>
-            <small>Booking ID: #{b.id}</small>
-            <div class="acts">
-              <a href="/confirmation" class="view">View Ticket</a>
-              {#if b.when === 'Upcoming'}<button class="cancel">Cancel</button>{/if}
-            </div>
-          </div>
-        </div>
-      {/each}
-    </div>
+<AppPage title="My Bookings" nav="bookings">
+  <div class="tabs">
+    {#each ['Upcoming', 'Past', 'Cancelled'] as t}<button class:on={tab === t} onclick={() => (tab = t)}>{t}</button>{/each}
   </div>
-  <TabBar active="bookings" />
-</PhoneFrame>
+
+  {#each shown as b (b.id)}
+    <div class="card">
+      <div class="top"><b>Lagos → {destName(b.destination)}</b><span class="st {b.status}">{b.status === 'pending' ? 'Awaiting payment' : b.status === 'paid' ? 'Paid' : 'Cancelled'}</span></div>
+      <p>{b.date} • Seat{b.seats.length > 1 ? 's' : ''} {b.seats.join(', ')}</p>
+      <p>Driver: {b.driverName} • {naira(b.total)}</p>
+      <small>Booking ID: #{b.ref}</small>
+      {#if b.status !== 'cancelled' && b.date >= today}
+        <div class="acts"><a href="/trips">Track Trip</a><button disabled={busyId === b.id} onclick={() => cancel(b)}>Cancel</button></div>
+      {/if}
+    </div>
+  {:else}
+    <p class="empty">No {tab.toLowerCase()} bookings.</p>
+  {/each}
+</AppPage>
 
 <style>
-  .page { flex: 1; background: var(--bg); }
-  .top { display: flex; gap: 22px; padding: 10px 16px; background: #fff; font-size: 14px; }
-  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px 14px; }
-  .tabs button { padding: 9px; border-radius: 8px; background: #fff; color: var(--muted); font-weight: 600; font-size: 13px; }
-  .tabs .on { background: var(--primary-soft); color: var(--primary); }
-  .list { padding: 0 14px; }
-  .card { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
-  .img { background: linear-gradient(#9db5f5, #dfe8ff); display: flex; justify-content: center; padding: 14px 0 0; }
-  .body { padding: 12px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
-  .body span { color: var(--muted); font-size: 12px; } small { color: var(--muted); }
-  .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
-  .view { background: var(--primary-soft); color: var(--primary); font-weight: 700; text-align: center; padding: 8px; border-radius: 8px; font-size: 12px; }
-  .cancel { background: #fff; border: 1px solid var(--primary); color: var(--primary); border-radius: 8px; font-weight: 700; font-size: 12px; }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .tabs button { background: #fff; border: 2px solid #e1e8e4; border-radius: 30px; padding: 11px; font-weight: 700; color: #3d4a47; } .tabs .on { background: #14602b; border-color: #14602b; color: #fff; }
+  .card { background: #fff; border-radius: 22px; padding: 16px; box-shadow: 0 4px 16px rgba(20,60,40,.1); display: flex; flex-direction: column; gap: 4px; }
+  .top { display: flex; justify-content: space-between; align-items: center; } .top b { font-size: 19px; }
+  .st { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 20px; background: #fff4e5; color: #c47a00; } .st.paid { background: #e6f4ea; color: #14602b; } .st.cancelled { background: #f3e1e1; color: #a33; }
+  p { margin: 0; color: #3d4a47; } small { color: #6b7a77; }
+  .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .acts a { background: #eaf6ee; color: #14602b; text-align: center; font-weight: 700; padding: 11px; border-radius: 12px; } .acts button { background: #fff; border: 2px solid #14602b; color: #14602b; font-weight: 700; border-radius: 12px; }
+  .empty { text-align: center; color: #6b7a77; margin-top: 30px; }
 </style>

@@ -1,29 +1,45 @@
 <script>
-  import PhoneFrame from '$lib/components/PhoneFrame.svelte';
+  import { onMount } from 'svelte';
+  import { goto } from '$app/navigation';
+  import AppPage from '$lib/components/AppPage.svelte';
+  import { destName } from '$lib/routes';
+  import { naira } from '$lib/data';
+  import { lastBooking } from '$lib/draft';
+
+  onMount(() => { if (!$lastBooking) goto('/my-bookings'); });
+  let b = $derived($lastBooking);
 </script>
 
-<PhoneFrame>
-  <div class="page">
-    <a class="back" href="/payment">←</a>
-    <div class="confetti" aria-hidden="true">
-      {#each Array(14) as _, i}<i style="left:{(i * 37) % 100}%; top:{(i * 23) % 60}px; background:{['#f5a524','#4f46e5','#22a06b','#ef5b8b'][i % 4]}"></i>{/each}
+<AppPage title="Booking Confirmed" back="/home">
+  {#if b}
+    <div class="ok">
+      <div class="check"><svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="#fff" stroke-width="3.200"><path d="M5 12l5 5 9-10" /></svg></div>
+      <h2>Seat reserved!</h2>
+      <p>Your booking has been saved. Pay the driver at the park before departure.</p>
     </div>
-    <div class="check"><svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5 9-10" /></svg></div>
-    <h1>Booking Confirmed!</h1>
-    <p>Your ticket has been<br />booked successfully.</p>
-    <div class="id"><small>Booking ID</small><b>#BG123456</b></div>
-    <a href="/my-bookings" class="btn-primary">View Ticket</a>
-    <a href="/home" class="home">Back to Home</a>
-  </div>
-</PhoneFrame>
+
+    <div class="ticket">
+      <div class="ref"><small>Booking ID</small><b>#{b.ref}</b></div>
+      <div class="row"><span>Route</span><b>Lagos → {destName(b.destination)}</b></div>
+      <div class="row"><span>Driver</span><b>{b.driverName}</b></div>
+      <div class="row"><span>Date</span><b>{b.date}</b></div>
+      <div class="row"><span>Seat{b.seats.length > 1 ? 's' : ''}</span><b>{b.seats.join(', ')}</b></div>
+      <div class="row"><span>Amount to pay</span><b>{naira(b.total)}</b></div>
+      <div class="row"><span>Status</span><b class="pend">Awaiting payment</b></div>
+    </div>
+
+    <a class="btn" href="/my-bookings">View My Bookings</a>
+    <a class="link" href="/home">Back to Home</a>
+  {/if}
+</AppPage>
 
 <style>
-  .page { flex: 1; padding: 40px 22px; display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; gap: 12px; }
-  .back { position: absolute; left: 16px; top: 8px; }
-  .confetti i { position: absolute; width: 6px; height: 6px; border-radius: 2px; transform: rotate(30deg); }
-  .check { width: 96px; height: 96px; border-radius: 50%; background: var(--green); display: grid; place-items: center; margin-top: 30px; box-shadow: 0 0 0 10px #e1f5ec; }
-  h1 { margin: 18px 0 0; font-size: 22px; } p { margin: 0; color: var(--muted); font-size: 13px; }
-  .id { width: 100%; background: var(--bg); border-radius: 10px; padding: 12px; margin: 12px 0; display: flex; flex-direction: column; gap: 4px; }
-  .id small { color: var(--muted); } .id b { font-size: 16px; }
-  .home { color: var(--primary); font-weight: 600; font-size: 14px; margin-top: 6px; }
+  .ok { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 8px; }
+  .check { width: 100px; height: 100px; border-radius: 50%; background: #1f9d3a; display: grid; place-items: center; box-shadow: 0 0 0 12px #dff2e4; margin-bottom: 10px; }
+  h2 { margin: 6px 0 0; font-size: 26px; color: #14602b; } .ok p { margin: 0; color: #3d4a47; max-width: 300px; }
+  .ticket { background: #fff; border-radius: 22px; padding: 6px 18px 10px; box-shadow: 0 6px 20px rgba(20,60,40,.1); }
+  .ref { background: #eaf6ee; margin: 12px 0 4px; border-radius: 14px; padding: 12px; text-align: center; display: flex; flex-direction: column; } .ref small { color: #6b7a77; } .ref b { font-size: 22px; letter-spacing: 1px; color: #14602b; }
+  .row { display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid #edf1ef; } .row:last-child { border: 0; } .row span { color: #6b7a77; } .pend { color: #c47a00; }
+  .btn { background: #f57c10; color: #fff; text-align: center; font-weight: 700; font-size: 19px; padding: 16px; border-radius: 40px; margin-top: 4px; }
+  .link { text-align: center; color: #14602b; font-weight: 700; }
 </style>
