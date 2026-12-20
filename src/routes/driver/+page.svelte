@@ -39,8 +39,8 @@
 </div>
 
 <style>
-  .stage { min-height: 100vh; display: flex; justify-content: center; background: #e9f3ee; }
-  main { width: 100%; max-width: 430px; padding: 24px 16px; display: flex; flex-direction: column; gap: 14px; background: linear-gradient(#cfe7fa, #f4faf7 300px); }
+  .stage { min-height: 100dvh; display: flex; justify-content: center; background: #e9f3ee; }
+  main { width: 100%; max-width: var(--app-w); padding: 24px 16px; display: flex; flex-direction: column; gap: 14px; background: linear-gradient(#cfe7fa, #f4faf7 300px); }
   header { display: flex; justify-content: space-between; align-items: center; } h1 { margin: 0; font-size: 24px; color: #14602b; }
   header button { background: #fff; border-radius: 20px; padding: 8px 14px; font-weight: 600; color: #14602b; }
   .card { background: #fff; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 4px; box-shadow: var(--shadow); }

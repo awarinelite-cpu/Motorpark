@@ -20,7 +20,7 @@
 
 <style>
   nav { position: sticky; bottom: 0; z-index: 10; display: grid; grid-template-columns: repeat(5, 1fr); background: #fff; border-radius: 26px 26px 0 0; padding: 12px 6px 16px; box-shadow: 0 -6px 20px rgba(20,60,40,.08); }
-  a { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 14px; font-weight: 500; color: #14231f; position: relative; }
+  a { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: clamp(11px, 3.4vw, 14px); font-weight: 500; color: #14231f; position: relative; }
   a.on { color: #14602b; font-weight: 700; }
   a.on::after { content: ''; position: absolute; bottom: -10px; width: 52px; height: 3px; border-radius: 3px; background: #14602b; }
 </style>

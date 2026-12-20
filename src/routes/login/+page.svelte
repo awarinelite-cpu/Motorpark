@@ -117,29 +117,29 @@
 
     <footer>
       <svg class="wave" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 Q90 58 200 36 T400 8 L400 60 L0 60z" fill="#14602b" /><path d="M0 24 Q90 50 200 28 T400 2" fill="none" stroke="#f5a524" stroke-width="5" /></svg>
-      <p>Travel Smart.<br />Go Further!</p>
+      <p>Travel Smart. <br />Go Further!</p>
     </footer>
   </main>
 </div>
 
 <style>
-  .stage { min-height: 100vh; display: flex; justify-content: center; background: #e9f3ee; }
-  .page { width: 100%; max-width: 430px; min-height: 100vh; display: flex; flex-direction: column; background: linear-gradient(#bfe0fb 0, #eaf6ff 260px, #f3fbf6 100%); position: relative; overflow: hidden; }
+  .stage { min-height: 100dvh; display: flex; justify-content: center; background: #e9f3ee; }
+  .page { width: 100%; max-width: var(--app-w); min-height: 100dvh; display: flex; flex-direction: column; background: linear-gradient(#bfe0fb 0, #eaf6ff 260px, #f3fbf6 100%); position: relative; overflow: hidden; }
   .status { display: flex; justify-content: space-between; padding: 12px 24px 0; font-weight: 700; font-size: 13px; position: relative; z-index: 3; }
-  .top { position: relative; display: flex; padding: 6px 18px 40px; min-height: 340px; }
-  .left { position: relative; z-index: 2; width: 62%; display: flex; flex-direction: column; align-items: flex-start; }
+  .top { position: relative; display: flex; padding: 4px 18px 38px; min-height: clamp(190px, 29dvh, 340px); }
+  .left { position: relative; z-index: 2; width: 58%; display: flex; flex-direction: column; align-items: flex-start; }
   .word { font-size: 31px; font-weight: 800; letter-spacing: -1px; margin-top: -8px; } .g { color: #14602b; } .o { color: #f5a524; }
   .left small { font-weight: 700; font-size: 12px; color: #141a2e; }
-  h1 { margin: 26px 0 6px; font-size: 44px; line-height: .95; color: #14602b; font-weight: 800; letter-spacing: -1px; }
+  h1 { margin: clamp(8px, 2.6dvh, 26px) 0 6px; font-size: clamp(32px, 5.2dvh, 44px); line-height: .95; color: #14602b; font-weight: 800; letter-spacing: -1px; }
   .left p { margin: 0 0 4px; font-size: 15px; line-height: 1.25; font-weight: 500; color: #141a2e; }
-  .art { position: absolute; right: 0; top: 60px; width: 72%; height: 280px; }
-  .bus { position: absolute; right: 10px; top: 40px; width: 270px; transform: scale(.9); transform-origin: right top; }
-  .woman { position: absolute; right: -16px; top: 30px; width: 150px; }
-  .card { position: relative; z-index: 4; margin: -34px 12px 0; background: #fff; border-radius: 34px; padding: 18px; box-shadow: 0 10px 30px rgba(20,96,43,.14); display: flex; flex-direction: column; gap: 14px; }
+  .art { position: absolute; right: 0; top: 44px; width: 46%; height: calc(100% - 30px); overflow: hidden; }
+  .bus { position: absolute; left: -10%; top: 6%; width: 120%; }
+  .woman { position: absolute; right: -4px; bottom: 0; height: 78%; width: auto; }
+  .card { position: relative; z-index: 4; margin: -34px 12px 0; background: #fff; border-radius: 34px; padding: clamp(12px, 2dvh, 18px); box-shadow: 0 10px 30px rgba(20,96,43,.14); display: flex; flex-direction: column; gap: clamp(8px, 1.6dvh, 14px); }
   .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #f1f4f8; border-radius: 30px; }
-  .tabs button { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 6px; border-radius: 30px; background: transparent; font-weight: 700; font-size: 14px; color: #141a2e; }
+  .tabs button { display: flex; align-items: center; justify-content: center; gap: 8px; padding: clamp(10px, 1.6dvh, 14px) 6px; border-radius: 30px; background: transparent; font-weight: 700; font-size: 14px; color: #141a2e; }
   .tabs .on { background: #14602b; color: #fff; }
-  .field { display: flex; align-items: center; gap: 18px; background: #f4f6fa; border: 2px solid #e6eaf2; border-radius: 22px; padding: 0 18px; height: 56px; }
+  .field { display: flex; align-items: center; gap: 18px; background: #f4f6fa; border: 2px solid #e6eaf2; border-radius: 22px; padding: 0 18px; height: clamp(46px, 6.4dvh, 56px); }
   .field input { flex: 1; min-width: 0; border: 0; background: transparent; outline: 0; font-size: 17px; }
   .eye { background: transparent; display: flex; }
   .opts { display: flex; justify-content: space-between; align-items: center; }
@@ -148,11 +148,11 @@
   .rem input:checked + .box { background: #14602b; border-color: #14602b; color: #fff; }
   .forgot { color: #14804a; font-weight: 700; font-size: 17px; }
   .err { margin: 0; color: #c0392b; font-size: 13px; font-weight: 600; }
-  .login { background: #f57c10; color: #fff; font-size: 24px; font-weight: 700; height: 58px; border-radius: 40px; display: flex; justify-content: center; align-items: center; gap: 14px; box-shadow: 0 8px 18px rgba(245,124,16,.3); }
+  .login { background: #f57c10; color: #fff; font-size: 22px; font-weight: 700; height: clamp(46px, 6.4dvh, 58px); border-radius: 40px; display: flex; justify-content: center; align-items: center; gap: 14px; box-shadow: 0 8px 18px rgba(245,124,16,.3); }
   .login:disabled { opacity: .7; } .login b { font-weight: 500; }
   .or { display: flex; align-items: center; gap: 14px; font-size: 17px; } .or i { flex: 1; height: 1px; background: #d6dce8; }
   .social { display: grid; grid-template-columns: 1.1fr 1fr 1.2fr; gap: 10px; }
-  .social button { display: flex; align-items: center; justify-content: center; gap: 8px; background: #f4f6fa; border: 2px solid #e6eaf2; border-radius: 30px; height: 54px; font-size: 16px; font-weight: 600; color: #141a2e; }
+  .social button { display: flex; align-items: center; justify-content: center; gap: 8px; background: #f4f6fa; border: 2px solid #e6eaf2; border-radius: 30px; height: clamp(44px, 6dvh, 54px); font-size: 15px; font-weight: 600; color: #141a2e; }
   .signup { margin: 2px 0 0; text-align: center; font-size: 17px; } .signup a { color: #14602b; font-weight: 700; border-bottom: 2px solid #14602b; }
   .safe { margin: 14px 14px 0; background: #e6f4ea; border-radius: 22px; padding: 14px; display: grid; grid-template-columns: 1.25fr auto 1fr; gap: 10px; align-items: center; }
   .safe > div { display: flex; align-items: center; gap: 10px; } .safe i { width: 1px; height: 46px; background: #b9d6c2; }
@@ -161,4 +161,7 @@
   .wave { position: absolute; left: 0; right: 0; top: -40px; width: 100%; height: 44px; }
   footer p { position: relative; margin: 14px 0 0; font-style: italic; font-weight: 700; font-size: 20px; line-height: 1.15; transform: rotate(-4deg); }
   footer { margin-top: 24px; }
+  @media (max-height: 899px) { .safe { display: none; } footer { margin-top: 18px; } footer p { font-size: 17px; margin-top: 8px; } footer p br { display: none; } }
+  @media (max-height: 720px) { footer { display: none; } .left p, .left > svg:last-child { display: none; } .top { min-height: 150px; padding-bottom: 30px; } .word { font-size: 26px; } h1 { font-size: 30px; margin-top: 4px; } .card { margin-top: -26px; } .social button { height: 42px; } .signup { font-size: 14px; } }
+  @media (max-width: 380px) { .social button { font-size: 13px; gap: 4px; } .tabs button { font-size: 12px; } }
 </style>

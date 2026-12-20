@@ -18,7 +18,7 @@
 </div>
 
 <style>
-  .shell { display: grid; grid-template-columns: 190px 1fr; min-height: 100vh; background: var(--bg); }
+  .shell { display: grid; grid-template-columns: 190px 1fr; min-height: 100dvh; background: var(--bg); }
   aside { background: #14602b; color: #d6ecdc; padding: 18px 12px; display: flex; flex-direction: column; gap: 4px; }
   .logo { color: #fff; font-weight: 800; font-size: 18px; margin: 0 8px 18px; }
   aside a { display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 8px; font-size: 13px; }

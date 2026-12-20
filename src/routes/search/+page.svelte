@@ -53,9 +53,10 @@
 <style>
   .sum { background: #fff; border-radius: 20px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; box-shadow: 0 4px 14px rgba(20,60,40,.08); } .sum b { font-size: 19px; color: #14602b; } .sum span { color: #6b7a77; }
   .chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .chips select { max-width: 100%; }
   .chips button, .chips select { background: #fff; border: 2px solid #e1e8e4; border-radius: 30px; padding: 9px 16px; font-size: 15px; font-weight: 600; color: #3d4a47; }
   .chips .on { background: #14602b; border-color: #14602b; color: #fff; }
-  .card { background: #fff; border-radius: 22px; padding: 12px; box-shadow: 0 4px 16px rgba(20,60,40,.1); display: grid; grid-template-columns: 96px 1fr auto; gap: 12px; align-items: center; }
+  .card { background: #fff; border-radius: 22px; padding: 12px; box-shadow: 0 4px 16px rgba(20,60,40,.1); display: grid; grid-template-columns: minmax(70px, 96px) minmax(0, 1fr) auto; gap: 12px; align-items: center; }
   .pic { background: linear-gradient(#bfe0fb, #e9f5ee); border-radius: 14px; padding: 8px 0; overflow: hidden; } .pic :global(svg) { width: 125%; margin-left: -12%; }
   .info { display: flex; flex-direction: column; gap: 3px; font-size: 14px; color: #3d4a47; } .info b { font-size: 17px; color: #0d2a1b; } .r { font-weight: 700; color: #14602b; }
   .buy { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; } .buy strong { color: #14602b; font-size: 19px; }

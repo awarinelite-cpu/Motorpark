@@ -130,9 +130,9 @@
 </div>
 
 <style>
-  .stage { min-height: 100vh; display: flex; justify-content: center; background: #e9f3ee; }
-  .page { width: 100%; max-width: 430px; background: linear-gradient(#cfe7fa 0, #f4faf7 320px, #fff 100%); display: flex; flex-direction: column; gap: 18px; position: relative; overflow: hidden; }
-  .hero { position: relative; min-height: 290px; }
+  .stage { min-height: 100dvh; display: flex; justify-content: center; background: #e9f3ee; }
+  .page { width: 100%; max-width: var(--app-w); background: linear-gradient(#cfe7fa 0, #f4faf7 320px, #fff 100%); display: flex; flex-direction: column; gap: 18px; position: relative; overflow: hidden; }
+  .hero { position: relative; min-height: 300px; }
   .status { display: flex; justify-content: space-between; padding: 12px 24px 0; font-weight: 700; font-size: 13px; }
   .bar { display: flex; justify-content: space-between; align-items: center; padding: 6px 16px 0; position: relative; z-index: 2; }
   .brand { display: flex; align-items: center; gap: 4px; } .brand b { font-size: 25px; font-weight: 800; letter-spacing: -.8px; display: block; } .g { color: #14602b; } .o { color: #f5a524; } .brand small { font-weight: 600; font-size: 11px; }
@@ -142,7 +142,7 @@
   .avatar { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, #7a4a32, #3b2318); color: #fff; font-weight: 800; font-size: 22px; display: grid; place-items: center; overflow: hidden; border: 2px solid #fff; }
   .avatar img { width: 100%; height: 100%; object-fit: cover; }
   .hello { position: relative; z-index: 2; padding: 26px 22px 0; } h1 { margin: 0; font-size: 34px; font-weight: 800; color: #0d2a1b; } .hello p { margin: 4px 0 0; font-size: 17px; }
-  .herobus { position: absolute; right: -90px; top: 70px; width: 330px; }
+  .herobus { position: absolute; right: -10%; top: 178px; width: min(300px, 82%); pointer-events: none; }
   .search { margin: -18px 14px 0; background: #fff; border-radius: 30px; padding: 16px; box-shadow: 0 12px 30px rgba(20,60,40,.14); position: relative; z-index: 3; }
   .route { display: grid; grid-template-columns: 1fr 1fr; position: relative; border-bottom: 1px solid #e6eaf2; padding-bottom: 12px; }
   .pt { display: flex; gap: 10px; align-items: center; padding: 0 6px; } .pt:first-child { border-right: 1px solid #e6eaf2; }
@@ -172,4 +172,5 @@
   .tonote { color: #14602b; font-weight: 700; font-size: 15px; } .empty { margin: 12px 16px; color: #6b7a77; }
   .pt select { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; } label.pt { position: relative; }
   .buy { align-self: center; }
+  @media (max-width: 380px) { h1 { font-size: 28px; } h2 { font-size: 22px; } .pt b { font-size: 18px; } .opts label { font-size: 16px; } .dep { grid-template-columns: 84px 1fr auto; gap: 8px; } .buy b { font-size: 20px; } .quick a { font-size: 12px; } .go { font-size: 20px; } .offer b { font-size: 18px; } .offer p { font-size: 13px; } .offer a { padding: 10px 12px; font-size: 14px; } .bell, .avatar { width: 46px; height: 46px; } .brand b { font-size: 21px; } }
 </style>

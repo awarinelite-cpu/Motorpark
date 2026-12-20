@@ -67,38 +67,40 @@
         <path d="M0 28 Q90 56 200 34 T400 6 L400 60 L0 60z" fill="#14602b" />
         <path d="M0 22 Q90 48 200 26 T400 0" fill="none" stroke="#f5a524" stroke-width="5" />
       </svg>
-      <p>Travel Smart.<br />Go Further!</p>
+      <p>Travel Smart. <br />Go Further!</p>
     </footer>
   </main>
 </div>
 
 <style>
-  .stage { min-height: 100vh; display: flex; justify-content: center; background: #e9f3ee; }
-  .cover { width: 100%; max-width: 430px; min-height: 100vh; display: flex; flex-direction: column; position: relative; overflow: hidden;
+  .stage { min-height: 100dvh; display: flex; justify-content: center; background: #e9f3ee; }
+  .cover { width: 100%; max-width: var(--app-w); height: 100dvh; min-height: 560px; display: flex; flex-direction: column; position: relative; overflow: hidden;
     background: linear-gradient(#bfe0fb 0%, #e3f2fd 40%, #f3fbf6 70%, #fff 100%); }
   .status { display: flex; justify-content: space-between; padding: 12px 24px 0; font-weight: 700; font-size: 13px; }
-  .brand { text-align: center; margin-top: 4px; }
-  h1 { margin: -8px 0 0; font-size: 46px; font-weight: 800; letter-spacing: -1.5px; line-height: 1; }
+  .brand { text-align: center; margin-top: 4px; } .brand svg { width: clamp(80px, 13dvh, 132px); height: auto; }
+  h1 { margin: -8px 0 0; font-size: clamp(34px, 5.6dvh, 46px); font-weight: 800; letter-spacing: -1.5px; line-height: 1; }
   .g { color: #14602b; } .o { color: #f5a524; }
   .tag { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 20px 0; font-weight: 600; font-size: 15px; color: #141a2e; }
   .tag i { flex: 1; height: 2px; background: #f5a524; }
   .hero { text-align: center; padding: 18px 20px 0; }
-  .hero h2 { margin: 0; font-size: 28px; line-height: 1.15; color: #14602b; font-weight: 800; }
+  .hero h2 { margin: 0; font-size: clamp(22px, 3.4dvh, 28px); line-height: 1.15; color: #14602b; font-weight: 800; }
   .hero h2 span { color: #f5a524; }
   .hero p { margin: 8px 0 0; font-size: 13.5px; line-height: 1.4; color: #141a2e; }
-  .scene { position: relative; height: 230px; margin-top: 6px; }
+  .scene { position: relative; flex: 1 1 0; min-height: 120px; margin-top: 4px; overflow: hidden; }
   .sky { position: absolute; inset: 0; width: 100%; height: 100%; }
   .road { position: absolute; left: 0; right: 0; bottom: 0; height: 52px; background: linear-gradient(#5b6272, #3f4452); }
   .road::before { content: ''; position: absolute; left: 0; right: 0; top: 24px; border-top: 3px dashed rgba(255,255,255,.7); }
-  .bus { position: absolute; left: -6px; bottom: 6px; width: 100%; }
-  .bus :global(svg) { width: 96%; height: auto; }
-  .panel { margin-top: -22px; background: linear-gradient(#fff, #f4fbf7); border-radius: 36px 36px 0 0; padding: 18px 18px 14px; position: relative; z-index: 2; }
+  .bus { position: absolute; left: 0; right: 0; bottom: 6px; top: 8px; display: flex; align-items: flex-end; justify-content: center; }
+  .bus :global(svg) { width: auto; height: auto; max-width: 96%; max-height: 100%; }
+  .panel { margin-top: -22px; background: linear-gradient(#fff, #f4fbf7); border-radius: 36px 36px 0 0; padding: clamp(10px, 2dvh, 18px) 18px 12px; position: relative; z-index: 2; }
   .features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .f { background: #eaf6ee; border-radius: 16px; padding: 12px 4px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-size: 11.5px; font-weight: 700; color: #141a2e; }
-  .start { margin-top: 18px; display: flex; justify-content: center; align-items: center; gap: 70px; background: #f57c10; color: #fff; font-size: 20px; font-weight: 700; padding: 15px; border-radius: 40px; box-shadow: 0 8px 18px rgba(245,124,16,.35); }
+  .f { background: #eaf6ee; border-radius: 16px; padding: clamp(8px, 1.4dvh, 12px) 4px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-size: 11.5px; font-weight: 700; color: #141a2e; }
+  .start { margin-top: clamp(10px, 2dvh, 18px); display: flex; justify-content: center; align-items: center; gap: 70px; background: #f57c10; color: #fff; font-size: 20px; font-weight: 700; padding: clamp(11px, 1.8dvh, 15px); border-radius: 40px; box-shadow: 0 8px 18px rgba(245,124,16,.35); }
   .start b { font-size: 26px; position: absolute; right: 44px; }
-  .signin { margin-top: 12px; display: block; text-align: center; border: 2px solid #14602b; color: #14602b; font-weight: 700; font-size: 18px; padding: 13px; border-radius: 40px; background: #fff; }
-  footer { position: relative; background: #14602b; color: #fff; text-align: center; margin-top: auto; padding: 4px 0 18px; }
+  .signin { margin-top: clamp(8px, 1.4dvh, 12px); display: block; text-align: center; border: 2px solid #14602b; color: #14602b; font-weight: 700; font-size: 18px; padding: clamp(10px, 1.6dvh, 13px); border-radius: 40px; background: #fff; }
+  footer { position: relative; background: #14602b; color: #fff; text-align: center; margin-top: auto; padding: 4px 0 12px; flex: none; }
   .wave { position: absolute; left: 0; right: 0; top: -40px; width: 100%; height: 44px; }
-  footer p { position: relative; margin: 14px 0 0; font-style: italic; font-weight: 700; font-size: 18px; line-height: 1.15; }
+  footer p { position: relative; margin: 10px 0 0; font-style: italic; font-weight: 700; font-size: 18px; line-height: 1.15; }
+  @media (max-height: 760px) { .hero p { display: none; } .tag { margin-top: 4px; font-size: 13px; } footer p br { display: none; } footer p { font-size: 16px; margin-top: 6px; } .scene { min-height: 90px; } }
+  @media (max-width: 340px) { .f { font-size: 10px; } }
 </style>
