@@ -12,7 +12,6 @@
 
 <div class="stage">
   <main class="cover">
-    <div class="status"><span>9:41</span><span>▂▄▆ ᯤ ▭</span></div>
 
     <header class="brand">
       <svg viewBox="0 0 120 90" width="132" aria-hidden="true">
@@ -76,8 +75,7 @@
   .stage { min-height: 100dvh; display: flex; justify-content: center; background: #e9f3ee; }
   .cover { width: 100%; max-width: var(--app-w); height: 100dvh; min-height: 560px; display: flex; flex-direction: column; position: relative; overflow: hidden;
     background: linear-gradient(#bfe0fb 0%, #e3f2fd 40%, #f3fbf6 70%, #fff 100%); }
-  .status { display: flex; justify-content: space-between; padding: 12px 24px 0; font-weight: 700; font-size: 13px; }
-  .brand { text-align: center; margin-top: 4px; } .brand svg { width: clamp(80px, 13dvh, 132px); height: auto; }
+  .brand { text-align: center; padding-top: max(12px, env(safe-area-inset-top)); } .brand svg { width: clamp(80px, 13dvh, 132px); height: auto; }
   h1 { margin: -8px 0 0; font-size: clamp(34px, 5.6dvh, 46px); font-weight: 800; letter-spacing: -1.5px; line-height: 1; }
   .g { color: #14602b; } .o { color: #f5a524; }
   .tag { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 20px 0; font-weight: 600; font-size: 15px; color: #141a2e; }

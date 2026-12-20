@@ -36,7 +36,6 @@
 
 <div class="stage">
   <main class="page">
-    <div class="status"><span>9:41</span><span>▂▄▆ ᯤ ▭</span></div>
 
     <section class="top">
       <div class="left">
@@ -125,8 +124,7 @@
 <style>
   .stage { min-height: 100dvh; display: flex; justify-content: center; background: #e9f3ee; }
   .page { width: 100%; max-width: var(--app-w); min-height: 100dvh; display: flex; flex-direction: column; background: linear-gradient(#bfe0fb 0, #eaf6ff 260px, #f3fbf6 100%); position: relative; overflow: hidden; }
-  .status { display: flex; justify-content: space-between; padding: 12px 24px 0; font-weight: 700; font-size: 13px; position: relative; z-index: 3; }
-  .top { position: relative; display: flex; padding: 4px 18px 38px; min-height: clamp(190px, 29dvh, 340px); }
+  .top { position: relative; display: flex; padding: max(14px, env(safe-area-inset-top)) 18px 38px; min-height: clamp(190px, 29dvh, 340px); }
   .left { position: relative; z-index: 2; width: 58%; display: flex; flex-direction: column; align-items: flex-start; }
   .word { font-size: 31px; font-weight: 800; letter-spacing: -1px; margin-top: -8px; } .g { color: #14602b; } .o { color: #f5a524; }
   .left small { font-weight: 700; font-size: 12px; color: #141a2e; }

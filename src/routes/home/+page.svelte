@@ -43,7 +43,6 @@
 <div class="stage">
   <main class="page">
     <section class="hero">
-      <div class="status"><span>9:41</span><span>▂▄▆ ᯤ ▭</span></div>
       <div class="bar">
         <div class="brand">
           <svg viewBox="0 0 120 90" width="62" aria-hidden="true">
@@ -133,8 +132,7 @@
   .stage { min-height: 100dvh; display: flex; justify-content: center; background: #e9f3ee; }
   .page { width: 100%; max-width: var(--app-w); background: linear-gradient(#cfe7fa 0, #f4faf7 320px, #fff 100%); display: flex; flex-direction: column; gap: 18px; position: relative; overflow: hidden; }
   .hero { position: relative; min-height: 300px; }
-  .status { display: flex; justify-content: space-between; padding: 12px 24px 0; font-weight: 700; font-size: 13px; }
-  .bar { display: flex; justify-content: space-between; align-items: center; padding: 6px 16px 0; position: relative; z-index: 2; }
+  .bar { display: flex; justify-content: space-between; align-items: center; padding: max(12px, env(safe-area-inset-top)) 16px 0; position: relative; z-index: 2; }
   .brand { display: flex; align-items: center; gap: 4px; } .brand b { font-size: 25px; font-weight: 800; letter-spacing: -.8px; display: block; } .g { color: #14602b; } .o { color: #f5a524; } .brand small { font-weight: 600; font-size: 11px; }
   .right { display: flex; gap: 14px; align-items: center; }
   .bell { position: relative; width: 56px; height: 56px; border-radius: 50%; background: #fff; display: grid; place-items: center; }
