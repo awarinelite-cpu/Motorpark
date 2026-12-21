@@ -1,5 +1,5 @@
 import { auth, db } from '$lib/firebase';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import {
   signInWithEmailAndPassword,
   signInWithPopup,
@@ -17,9 +17,14 @@ const HOME_BY_ROLE = {
 /** Where a signed-in user lands. Role lives in Firestore: users/{uid}.role */
 export async function homeFor(user) {
   try {
-    const snap = await getDoc(doc(db, 'users', user.uid));
-    const role = snap.exists() ? snap.data().role : null;
-    return HOME_BY_ROLE[role] ?? '/home';
+    const ref = doc(db, 'users', user.uid);
+    const snap = await getDoc(ref);
+    if (!snap.exists()) {
+      // first login: record the account as a passenger (rules only allow role 'passenger' here)
+      await setDoc(ref, { role: 'passenger', name: user.displayName ?? '', email: user.email ?? '', createdAt: serverTimestamp() });
+      return '/home';
+    }
+    return HOME_BY_ROLE[snap.data().role] ?? '/home';
   } catch {
     return '/home';
   }

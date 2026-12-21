@@ -9,6 +9,7 @@
   import { createBooking } from '$lib/bookings';
 
   let method = $state('park');
+  let phone = $state('');
   let busy = $state(false);
   let error = $state('');
   const methods = [
@@ -25,7 +26,7 @@
   async function confirm() {
     error = ''; busy = true;
     try {
-      const b = await createBooking($draft, $user.uid, method);
+      const b = await createBooking($draft, $user, method, phone.trim());
       lastBooking.set(b);
       draft.set(null);
       goto('/confirmation');
@@ -46,6 +47,8 @@
       <div class="row tot"><span>Total</span><b>{naira(total)}</b></div>
     </div>
 
+    <label class="ph">Your phone number (so the driver can reach you)<input bind:value={phone} type="tel" required placeholder="e.g. 0803 000 0000" autocomplete="tel" /></label>
+
     <h2>Payment Method</h2>
     {#each methods as [id, label, sub, ok]}
       <button class="opt" class:on={method === id} class:off={!ok} disabled={!ok} onclick={() => (method = id)}>
@@ -56,7 +59,7 @@
 
     <p class="secure">🔒 Secure &amp; Encrypted</p>
     {#if error}<p class="err">{error}</p>{/if}
-    <button class="pay" disabled={busy || !$user} onclick={confirm}>{busy ? 'Booking…' : `Confirm Booking • ${naira(total)}`}</button>
+    <button class="pay" disabled={busy || !$user || phone.trim().length < 7} onclick={confirm}>{busy ? 'Booking…' : `Confirm Booking • ${naira(total)}`}</button>
   {/if}
 </AppPage>
 
@@ -64,6 +67,7 @@
   .sum { background: #fff; border-radius: 20px; padding: 6px 16px; box-shadow: 0 4px 14px rgba(20,60,40,.08); }
   .row { display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid #edf1ef; } .row:last-child { border: 0; } .row span { color: #6b7a77; }
   .tot b { font-size: 22px; color: #14602b; }
+  .ph { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 13px; color: #6b7a77; } .ph input { border: 2px solid #e1e8e4; border-radius: 14px; padding: 13px; font-size: 16px; background: #fff; color: #14231f; }
   h2 { margin: 6px 2px 0; font-size: 20px; color: #0d2a1b; }
   .opt { display: flex; align-items: center; gap: 14px; background: #fff; border: 2px solid #e1e8e4; border-radius: 18px; padding: 16px; text-align: left; }
   .opt.on { border-color: #14602b; background: #eaf6ee; } .opt.off { opacity: .55; }

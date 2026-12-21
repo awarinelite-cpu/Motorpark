@@ -1,73 +1,86 @@
 <script>
-  import { onMount } from 'svelte';
-  import { goto } from '$app/navigation';
-  import { auth, db } from '$lib/firebase';
-  import { onAuthStateChanged } from 'firebase/auth';
-  import { doc, getDoc, collection, onSnapshot, updateDoc } from 'firebase/firestore';
-  import WebShell from '$lib/components/WebShell.svelte';
-  import { destName } from '$lib/routes';
+  import AdminShell from '$lib/components/AdminShell.svelte';
+  import BarChart from '$lib/components/BarChart.svelte';
+  import { bookings, drivers, users, ts, localDate, shiftDay, fmtDate } from '$lib/adminData';
+  import { DESTINATIONS, destName } from '$lib/routes';
   import { naira } from '$lib/data';
+  import { doc, updateDoc } from 'firebase/firestore';
+  import { db } from '$lib/firebase';
 
-  const nav = [['Admin Panel', '/web/admin', '▦'], ['Drivers', '/web/admin/drivers', '🚌']];
-  let allowed = $state(false);
-  let drivers = $state([]);
-  let bookings = $state([]);
+  const today = localDate();
+  let live = $derived($bookings.filter((b) => b.status !== 'cancelled'));
+  let paid = $derived(live.filter((b) => b.status === 'paid'));
+  let pending = $derived(live.filter((b) => b.status === 'pending'));
+  let revenue = $derived(paid.reduce((s, b) => s + b.total, 0));
+  let owed = $derived(pending.reduce((s, b) => s + b.total, 0));
+  let passengers = $derived($users.filter((u) => u.role !== 'admin' && u.role !== 'driver').length);
 
-  onMount(() => {
-    let offs = [];
-    const offAuth = onAuthStateChanged(auth, async (u) => {
-      if (!u) return goto('/login');
-      const role = (await getDoc(doc(db, 'users', u.uid)).catch(() => null))?.data()?.role;
-      if (role !== 'admin') return goto('/login');
-      allowed = true;
-      offs = [
-        onSnapshot(collection(db, 'drivers'), (s) => (drivers = s.docs.map((d) => ({ id: d.id, ...d.data() })))),
-        onSnapshot(collection(db, 'bookings'), (s) => (bookings = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.date < b.date ? 1 : -1))))
-      ];
-    });
-    return () => { offAuth(); offs.forEach((f) => f()); };
-  });
+  // bookings made in the last 7 days
+  let last7 = $derived(
+    Array.from({ length: 7 }, (_, i) => {
+      const day = shiftDay(today, i - 6);
+      const value = live.filter((b) => (ts(b.createdAt) ? localDate(ts(b.createdAt)) : today) === day).length;
+      return { label: new Date(day + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short' }), value };
+    })
+  );
+  let byDest = $derived(DESTINATIONS.map((d) => ({ label: d.name, value: paid.filter((b) => b.destination === d.id).reduce((s, b) => s + b.total, 0) })));
 
-  const live = $derived(bookings.filter((b) => b.status !== 'cancelled'));
-  const stats = $derived([
-    ['Drivers', drivers.filter((d) => d.active).length],
-    ['Bookings', live.length],
-    ['Awaiting payment', live.filter((b) => b.status === 'pending').length],
-    ['Paid revenue', naira(live.filter((b) => b.status === 'paid').reduce((s, b) => s + b.total, 0))]
-  ]);
+  // today's & tomorrow's trips: seats booked vs capacity
+  let upcoming = $derived(
+    $drivers
+      .filter((d) => d.active)
+      .flatMap((d) =>
+        [today, shiftDay(today, 1)].map((date) => {
+          const seats = live.filter((b) => b.driverId === d.id && b.date === date).reduce((s, b) => s + b.seats.length, 0);
+          return { id: d.id + date, name: d.name, destination: d.destination, date, seats, cap: d.seats ?? 18 };
+        })
+      )
+      .filter((t) => t.seats > 0)
+  );
+  let recent = $derived([...$bookings].sort((a, b) => (ts(b.createdAt)?.getTime() ?? Date.now()) - (ts(a.createdAt)?.getTime() ?? Date.now())).slice(0, 6));
   const markPaid = (b) => updateDoc(doc(db, 'bookings', b.id), { status: 'paid' });
 </script>
 
-<WebShell items={nav} active="Admin Panel" title="Admin Dashboard">
-  {#if !allowed}
-    <p>Checking access…</p>
-  {:else}
-    <div class="stats">{#each stats as [l, v]}<div class="stat"><small>{l}</small><b>{v}</b></div>{/each}</div>
-    <div class="panel">
-      <h3>Bookings</h3>
-      <div class="scroll">
-        <table>
-          <thead><tr><th>Ref</th><th>Date</th><th>Route</th><th>Driver</th><th>Seats</th><th>Total</th><th>Status</th><th></th></tr></thead>
-          <tbody>
-            {#each bookings as b (b.id)}
-              <tr><td>#{b.ref}</td><td>{b.date}</td><td>Lagos → {destName(b.destination)}</td><td>{b.driverName}</td><td>{b.seats.join(', ')}</td><td>{naira(b.total)}</td>
-                <td><span class="st {b.status}">{b.status}</span></td>
-                <td>{#if b.status === 'pending'}<button onclick={() => markPaid(b)}>Mark paid</button>{/if}</td></tr>
-            {:else}<tr><td colspan="8" class="muted">No bookings yet.</td></tr>{/each}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  {/if}
-</WebShell>
+<AdminShell title="Dashboard" subtitle="Lagos → Uzebba and Sabo Gida Ora">
+  <div class="a-stats">
+    <div class="a-stat"><small>Paid revenue</small><b>{naira(revenue)}</b><span>{paid.length} paid booking{paid.length === 1 ? '' : 's'}</span></div>
+    <div class="a-stat warn"><small>Awaiting payment</small><b>{naira(owed)}</b><span><a href="/web/admin/bookings?status=pending">{pending.length} pending →</a></span></div>
+    <div class="a-stat"><small>Total bookings</small><b>{live.length}</b><span>{live.reduce((s, b) => s + b.seats.length, 0)} seats sold</span></div>
+    <div class="a-stat"><small>Active drivers</small><b>{$drivers.filter((d) => d.active).length}</b><span>{$drivers.length} total</span></div>
+    <div class="a-stat"><small>Passengers</small><b>{passengers}</b><span>registered accounts</span></div>
+  </div>
 
-<style>
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
-  .stat, .panel { background: #fff; border-radius: 12px; padding: 16px; box-shadow: var(--shadow); }
-  .stat { display: flex; flex-direction: column; gap: 6px; } .stat b { font-size: 22px; color: #14602b; } small { color: var(--muted); font-size: 12px; }
-  h3 { margin: 0 0 12px; } .scroll { overflow-x: auto; } table { width: 100%; border-collapse: collapse; font-size: 13px; white-space: nowrap; }
-  th { text-align: left; color: var(--muted); font-size: 11px; padding: 6px 8px; } td { padding: 10px 8px; border-top: 1px solid var(--line); } .muted { color: var(--muted); }
-  .st { padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; background: #fff4e5; color: #c47a00; text-transform: capitalize; } .st.paid { background: #e6f4ea; color: #14602b; } .st.cancelled { background: #f3e1e1; color: #a33; }
-  td button { background: #14602b; color: #fff; border-radius: 8px; padding: 6px 12px; font-weight: 600; }
-  @media (max-width: 900px) { .stats { grid-template-columns: 1fr 1fr; } }
-</style>
+  <div class="a-grid">
+    <div class="a-panel"><h2>Bookings — last 7 days</h2><BarChart data={last7} /></div>
+    <div class="a-panel"><h2>Paid revenue by destination</h2><BarChart data={byDest} format={naira} /></div>
+  </div>
+
+  <div class="a-grid">
+    <div class="a-panel">
+      <h2>Today &amp; tomorrow's trips <a href="/web/admin/trips">Manifests →</a></h2>
+      <div class="a-scroll"><table class="a-table">
+        <thead><tr><th>Driver</th><th>Route</th><th>Date</th><th>Seats filled</th></tr></thead>
+        <tbody>
+          {#each upcoming as t (t.id)}
+            <tr><td><b>{t.name}</b></td><td>Lagos → {destName(t.destination)}</td><td>{t.date === today ? 'Today' : 'Tomorrow'}</td>
+              <td><div class="a-row"><div class="a-bar"><i style="width:{Math.min(100, (t.seats / t.cap) * 100)}%"></i></div><span>{t.seats}/{t.cap}</span></div></td></tr>
+          {:else}<tr><td colspan="4" class="a-empty">No bookings for today or tomorrow yet.</td></tr>{/each}
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="a-panel">
+      <h2>Recent bookings <a href="/web/admin/bookings">View all →</a></h2>
+      <div class="a-scroll"><table class="a-table">
+        <thead><tr><th>Ref</th><th>Passenger</th><th>Trip</th><th>Total</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {#each recent as b (b.id)}
+            <tr><td>#{b.ref}</td><td>{b.passengerName || b.passengerEmail || '—'}</td><td>{destName(b.destination)} • {fmtDate(b.date)}</td><td>{naira(b.total)}</td>
+              <td><span class="a-pill {b.status}">{b.status}</span></td>
+              <td>{#if b.status === 'pending'}<button class="a-btn sm" onclick={() => markPaid(b)}>Mark paid</button>{/if}</td></tr>
+          {:else}<tr><td colspan="6" class="a-empty">No bookings yet.</td></tr>{/each}
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</AdminShell>

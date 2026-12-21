@@ -4,11 +4,13 @@ import { db } from '$lib/firebase';
 const claimId = (driverId, date, seat) => `${driverId}_${date}_${seat}`;
 
 /** Creates the booking and claims each seat atomically. Fails if any seat was just taken. */
-export async function createBooking(d, uid, method) {
+export async function createBooking(d, user, method, phone = '') {
+  const uid = user.uid;
   const ref = 'BC' + Math.random().toString(36).slice(2, 8).toUpperCase();
   const bref = doc(collection(db, 'bookings'));
   const data = {
     ref, uid, method, status: 'pending',
+    passengerName: user.displayName ?? '', passengerEmail: user.email ?? '', passengerPhone: phone,
     driverId: d.driverId, driverName: d.driverName, destination: d.destination,
     date: d.date, seats: d.seats, fare: d.fare, total: d.fare * d.seats.length,
     createdAt: serverTimestamp()
