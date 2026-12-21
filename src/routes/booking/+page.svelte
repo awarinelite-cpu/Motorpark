@@ -6,6 +6,7 @@
   import { destName } from '$lib/routes';
   import { getDriver, listenTakenSeats, naira, DEFAULT_SEATS } from '$lib/data';
   import { draft } from '$lib/draft';
+  import { user } from '$lib/session';
 
   const q = $page.url.searchParams;
   const driverId = q.get('driver');
@@ -17,10 +18,11 @@
   let taken = $state(new Set());
   let picked = $state([]);
 
-  onMount(() => {
-    let off = () => {};
-    getDriver(driverId).then((d) => { driver = d; loaded = true; if (d) off = listenTakenSeats(d.id, date, (s) => { taken = s; picked = picked.filter((x) => !s.has(x)); }); });
-    return () => off();
+  onMount(() => { getDriver(driverId).then((d) => { driver = d; loaded = true; }); });
+  $effect(() => {
+    const uid = $user?.uid;
+    if (!driver) return;
+    return listenTakenSeats(driver.id, date, (s) => { taken = s; picked = picked.filter((x) => !s.has(x)); }, uid);
   });
 
   let count = $derived(driver?.seats ?? DEFAULT_SEATS);

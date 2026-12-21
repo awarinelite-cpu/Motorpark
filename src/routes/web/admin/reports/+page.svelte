@@ -3,13 +3,13 @@
   import BarChart from '$lib/components/BarChart.svelte';
   import { bookings, drivers, localDate, shiftDay, fmtDate } from '$lib/adminData';
   import { DESTINATIONS, destName } from '$lib/routes';
-  import { naira } from '$lib/data';
+  import { naira, isLive } from '$lib/data';
   import { downloadCsv } from '$lib/csv';
 
   let to = $state(localDate());
   let from = $state(shiftDay(localDate(), -29));
   // filtered by trip date
-  let rows = $derived($bookings.filter((b) => b.status !== 'cancelled' && b.date >= from && b.date <= to));
+  let rows = $derived($bookings.filter((b) => b.status === 'paid' && b.date >= from && b.date <= to));
   let paid = $derived(rows.filter((b) => b.status === 'paid'));
   const sum = (l) => l.reduce((s, b) => s + b.total, 0);
   const seatsOf = (l) => l.reduce((s, b) => s + b.seats.length, 0);
@@ -26,7 +26,7 @@
   );
   let perDest = $derived(DESTINATIONS.map((d) => { const bs = rows.filter((b) => b.destination === d.id); return { name: d.name, count: bs.length, seats: seatsOf(bs), paid: sum(bs.filter((b) => b.status === 'paid')), due: sum(bs.filter((b) => b.status === 'pending')) }; }));
 
-  const exportCsv = () => downloadCsv(`report_${from}_to_${to}.csv`, [['Date', 'Bookings', 'Seats', 'Paid', 'Pending'], ...perDay.map((r) => [r.date, r.count, r.seats, r.paid, r.due])]);
+  const exportCsv = () => downloadCsv(`report_${from}_to_${to}.csv`, [['Date', 'Bookings', 'Seats', 'Paid'], ...perDay.map((r) => [r.date, r.count, r.seats, r.paid])]);
 </script>
 
 <AdminShell title="Reports" subtitle="By trip date, {fmtDate(from)} – {fmtDate(to)}">
@@ -42,8 +42,7 @@
 
   <div class="a-stats">
     <div class="a-stat"><small>Paid revenue</small><b>{naira(sum(paid))}</b></div>
-    <div class="a-stat warn"><small>Awaiting payment</small><b>{naira(sum(rows.filter((b) => b.status === 'pending')))}</b></div>
-    <div class="a-stat"><small>Bookings</small><b>{rows.length}</b></div>
+    <div class="a-stat"><small>Paid bookings</small><b>{rows.length}</b></div>
     <div class="a-stat"><small>Seats sold</small><b>{seatsOf(rows)}</b></div>
     <div class="a-stat"><small>Average per booking</small><b>{rows.length ? naira(Math.round(sum(rows) / rows.length)) : '—'}</b></div>
   </div>
@@ -52,8 +51,8 @@
 
   <div class="a-grid">
     <div class="a-panel"><h2>By destination</h2><div class="a-scroll"><table class="a-table">
-      <thead><tr><th>Destination</th><th>Bookings</th><th>Seats</th><th>Paid</th><th>Pending</th></tr></thead>
-      <tbody>{#each perDest as r}<tr><td><b>{r.name}</b></td><td>{r.count}</td><td>{r.seats}</td><td>{naira(r.paid)}</td><td>{naira(r.due)}</td></tr>{/each}</tbody></table></div></div>
+      <thead><tr><th>Destination</th><th>Bookings</th><th>Seats</th><th>Paid</th></tr></thead>
+      <tbody>{#each perDest as r}<tr><td><b>{r.name}</b></td><td>{r.count}</td><td>{r.seats}</td><td>{naira(r.paid)}</td></tr>{/each}</tbody></table></div></div>
     <div class="a-panel"><h2>By driver</h2><div class="a-scroll"><table class="a-table">
       <thead><tr><th>Driver</th><th>Route</th><th>Bookings</th><th>Seats</th><th>Paid</th></tr></thead>
       <tbody>{#each perDriver as r}<tr><td><b>{r.name}</b></td><td>{destName(r.dest)}</td><td>{r.count}</td><td>{r.seats}</td><td>{naira(r.paid)}</td></tr>
@@ -61,7 +60,7 @@
   </div>
 
   <div class="a-panel"><h2>Daily breakdown</h2><div class="a-scroll"><table class="a-table">
-    <thead><tr><th>Date</th><th>Bookings</th><th>Seats</th><th>Paid</th><th>Pending</th></tr></thead>
-    <tbody>{#each [...perDay].reverse().filter((r) => r.count) as r}<tr><td>{fmtDate(r.date)}</td><td>{r.count}</td><td>{r.seats}</td><td>{naira(r.paid)}</td><td>{naira(r.due)}</td></tr>
+    <thead><tr><th>Date</th><th>Bookings</th><th>Seats</th><th>Paid</th></tr></thead>
+    <tbody>{#each [...perDay].reverse().filter((r) => r.count) as r}<tr><td>{fmtDate(r.date)}</td><td>{r.count}</td><td>{r.seats}</td><td>{naira(r.paid)}</td></tr>
       {:else}<tr><td colspan="5" class="a-empty">No bookings in this range.</td></tr>{/each}</tbody></table></div></div>
 </AdminShell>

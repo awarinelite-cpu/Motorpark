@@ -8,10 +8,10 @@
   let tab = $state('Upcoming');
   let trips = $derived(
     Object.entries(
-      $myBookings.filter((b) => b.status !== 'cancelled').reduce((m, b) => ((m[b.date] ??= []).push(b), m), {})
+      $myBookings.reduce((m, b) => ((m[b.date] ??= []).push(b), m), {})
     ).map(([date, bs]) => ({
       date, count: bs.length, seats: bs.reduce((s, b) => s + b.seats.length, 0),
-      paid: bs.filter((b) => b.status === 'paid').reduce((s, b) => s + b.total, 0), due: bs.filter((b) => b.status === 'pending').reduce((s, b) => s + b.total, 0),
+      paid: bs.reduce((s, b) => s + b.total, 0),
       status: $myTrips[date]?.status ?? 'scheduled'
     }))
   );
@@ -27,8 +27,7 @@
   {#each shown as t (t.date)}
     <a class="d-card" href="/driver/passengers?date={t.date}">
       <div class="top"><b>{t.date === today ? 'Today' : fmtDate(t.date)}</b><span class="d-pill" class:paid={t.status === 'arrived'}>{label(t.status)}</span></div>
-      <div class="meta"><span>{t.seats} seat{t.seats === 1 ? '' : 's'} • {t.count} booking{t.count === 1 ? '' : 's'}</span><span class="g">{naira(t.paid)} collected</span></div>
-      {#if t.due}<span class="due">{naira(t.due)} still to collect</span>{/if}
+      <div class="meta"><span>{t.seats} seat{t.seats === 1 ? '' : 's'} • {t.count} booking{t.count === 1 ? '' : 's'}</span><span class="g">{naira(t.paid)} received</span></div>
     </a>
   {:else}
     <p class="d-empty">No {tab.toLowerCase()} trips.</p>

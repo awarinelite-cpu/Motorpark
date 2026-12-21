@@ -24,27 +24,28 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // seat claims: public read so seat maps show taken seats; create-only (atomic with the booking)
+    // seat claims: public read so seat maps show taken seats. Created only by the server (admin SDK)
+    // when a payment starts; an unpaid hold (has heldUntil) may be released by its owner.
     match /seatClaims/{id} {
       allow read: if true;
-      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
-      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
-      allow update: if isAdmin();
+      allow create, update: if false;
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid && 'heldUntil' in resource.data);
     }
 
+    // bookings are created ONLY by the server after validating fare + seats and starting a Paystack payment,
+    // and marked paid ONLY by the server after Paystack confirms the charge.
     match /bookings/{id} {
-      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
-                    && request.resource.data.status == 'pending';
+      allow create: if false;
       allow read: if signedIn() && (resource.data.uid == request.auth.uid
                     || resource.data.driverId == request.auth.uid || isAdmin());
-      allow update: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid
+      allow update: if isAdmin()
+                    // a passenger may only release their own UNPAID hold
+                    || (signedIn() && resource.data.uid == request.auth.uid && resource.data.status == 'pending'
                     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
                     && request.resource.data.status == 'cancelled')
-                    // a driver may only tick 'boarded' or record cash collected on their own bookings
-                    || (signedIn() && resource.data.driverId == request.auth.uid
-                    && resource.data.status != 'cancelled'
-                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'boarded'])
-                    && request.resource.data.status in ['pending', 'paid']);
+                    // a driver may only tick 'boarded' on a paid booking on their own bus
+                    || (signedIn() && resource.data.driverId == request.auth.uid && resource.data.status == 'paid'
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['boarded']));
     }
 
     // live trip status set by the driver (scheduled / boarding / departed / arrived), read by passengers

@@ -10,8 +10,9 @@
   let busy = $state(false);
   let error = $state('');
   const faqs = [
-    ['How do I pay?', 'Reserve your seat in the app and pay the driver at the park before departure.'],
-    ['Can I cancel a booking?', 'Yes. Open My Bookings and tap Cancel on an upcoming booking.'],
+    ['How do I pay?', 'Pick your seats, then pay online with card, bank transfer or USSD. Your seats are reserved only after payment succeeds, and held for 15 minutes while you pay.'],
+    ['Can I cancel a booking?', 'Unpaid seats can be released in My Bookings. To change or cancel a paid booking, send us a message here with your Booking ID.'],
+    ['I paid but see no ticket', 'Open My Bookings. If it is not there within a few minutes, message us with your payment reference.'],
     ['Where does the bus go?', 'BusConnect runs from Lagos to Uzebba and Lagos to Sabo Gida Ora. Your driver sets the destination.']
   ];
 

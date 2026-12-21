@@ -23,7 +23,7 @@
     return () => offs.forEach((f) => f());
   });
   const stepOf = (t) => Math.max(0, steps.findIndex(([id]) => id === (live[`${t.driverId}_${t.date}`] ?? 'scheduled')));
-  let trips = $derived(all.filter((b) => b.status !== 'cancelled' && b.date >= today).sort((a, b) => (a.date > b.date ? 1 : -1)));
+  let trips = $derived(all.filter((b) => b.status === 'paid' && b.date >= today).sort((a, b) => (a.date > b.date ? 1 : -1)));
 </script>
 
 <AppPage title="Track Trip" nav="trips">

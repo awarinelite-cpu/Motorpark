@@ -21,14 +21,21 @@ export async function getDriver(id) {
   return s?.exists() ? { id: s.id, ...s.data() } : null;
 }
 
-/** Seats already claimed for a driver on a date. */
-export function listenTakenSeats(driverId, date, cb) {
+/** Seats taken for a driver on a date. Expired unpaid holds, and my own unpaid hold, count as free. */
+export function listenTakenSeats(driverId, date, cb, myUid) {
   return onSnapshot(
     query(collection(db, 'seatClaims'), where('driverId', '==', driverId), where('date', '==', date)),
-    (s) => cb(new Set(s.docs.map((d) => d.data().seat))),
+    (s) => {
+      const now = Date.now();
+      cb(new Set(s.docs.map((d) => d.data()).filter((c) => !(c.heldUntil && (c.heldUntil < now || c.uid === myUid))).map((c) => c.seat)));
+    },
     () => cb(new Set())
   );
 }
+
+/** An unpaid booking whose 15-minute seat hold has run out is treated as if it never existed. */
+export const holdExpired = (b) => b.status === 'pending' && b.holdUntil && b.holdUntil < Date.now();
+export const isLive = (b) => b.status !== 'cancelled' && !holdExpired(b);
 
 export function listenMyBookings(uid, cb) {
   return onSnapshot(

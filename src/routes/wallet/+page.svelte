@@ -4,7 +4,7 @@
 
 <AppPage title="Wallet" back="/home">
   <div class="bal"><small>Wallet Balance</small><b>₦0.00</b></div>
-  <div class="note">Wallet top-up and wallet payments are not available yet. For now, reserve your seat and pay the driver at the park.</div>
+  <div class="note">Wallet top-up and wallet payments are not available yet. Seats are paid for online when you book.</div>
   <a class="btn" href="/home">Book a Trip</a>
 </AppPage>
 

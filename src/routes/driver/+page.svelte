@@ -14,12 +14,11 @@
   let err = $state('');
 
   let p = $derived($me.profile);
-  let list = $derived($myBookings.filter((b) => b.date === date && b.status !== 'cancelled'));
+  let list = $derived($myBookings.filter((b) => b.date === date));
   let seats = $derived(list.reduce((s, b) => s + b.seats.length, 0));
   let cap = $derived(p?.seats ?? 18);
   let boarded = $derived(list.filter((b) => b.boarded).reduce((s, b) => s + b.seats.length, 0));
-  let collected = $derived(list.filter((b) => b.status === 'paid').reduce((s, b) => s + b.total, 0));
-  let due = $derived(list.filter((b) => b.status === 'pending').reduce((s, b) => s + b.total, 0));
+  let collected = $derived(list.reduce((s, b) => s + b.total, 0));
   let status = $derived($myTrips[date]?.status ?? 'scheduled');
   let idx = $derived(STEPS.findIndex(([id]) => id === status));
   const ACTIONS = { scheduled: 'Start Boarding', boarding: 'Depart Lagos', departed: 'Mark Arrived' };
@@ -54,15 +53,15 @@
   <div class="d-stats">
     <div class="d-stat"><small>Seats booked</small><b>{seats}/{cap}</b><div class="d-bar"><i style="width:{Math.min(100, (seats / cap) * 100)}%"></i></div></div>
     <div class="d-stat"><small>Boarded</small><b>{boarded}/{seats}</b></div>
-    <div class="d-stat"><small>Cash collected</small><b>{naira(collected)}</b></div>
-    <div class="d-stat warn"><small>Still to collect</small><b>{naira(due)}</b></div>
+    <div class="d-stat"><small>Fares received</small><b>{naira(collected)}</b></div>
+    <div class="d-stat"><small>Passengers</small><b>{list.length}</b></div>
   </div>
 
   <div class="d-card">
     <h2>Passengers <a href="/driver/passengers?date={date}">See all →</a></h2>
     {#each [...list].sort((a, b) => a.seats[0] - b.seats[0]).slice(0, 4) as b (b.id)}
       <div class="row"><span class="seat">{b.seats.join(', ')}</span><div><b>{b.passengerName || b.passengerEmail || 'Passenger'}</b><small>{b.passengerPhone || ''}</small></div>
-        <span class="d-pill {b.status}">{b.status === 'pending' ? 'Unpaid' : b.status}</span></div>
+        <span class="d-pill paid">Paid</span></div>
     {:else}<p class="d-empty">No passengers booked for this date yet.</p>{/each}
   </div>
 </DriverShell>

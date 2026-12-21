@@ -31,8 +31,8 @@ function mine(path, field, init, map) {
   });
 }
 
-/** every booking on this driver's bus */
-export const myBookings = mine('bookings', 'driverId', [], (l) => l);
+/** only PAID bookings reach the driver: no payment, no reservation */
+export const myBookings = mine('bookings', 'driverId', [], (l) => l.filter((b) => b.status === 'paid'));
 /** trip status by date: { '2026-12-21': { status } } */
 export const myTrips = mine('trips', 'driverId', {}, (l) => Object.fromEntries(l.map((t) => [t.date, t])));
 

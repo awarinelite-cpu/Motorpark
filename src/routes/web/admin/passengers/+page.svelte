@@ -9,7 +9,7 @@
     $users
       .filter((u) => u.role !== 'admin' && u.role !== 'driver')
       .map((u) => {
-        const bs = $bookings.filter((b) => b.uid === u.id && b.status !== 'cancelled');
+        const bs = $bookings.filter((b) => b.uid === u.id && b.status === 'paid');
         const phone = [...$bookings].reverse().find((b) => b.uid === u.id && b.passengerPhone)?.passengerPhone ?? '';
         return { ...u, phone, trips: bs.length, spent: bs.filter((b) => b.status === 'paid').reduce((s, b) => s + b.total, 0) };
       })
@@ -23,7 +23,7 @@
   {#snippet actions()}<button class="a-btn ghost" onclick={exportCsv}>Export CSV</button>{/snippet}
   <div class="a-filters"><input type="search" placeholder="Search name, email or phone…" bind:value={q} /></div>
   <div class="a-panel"><div class="a-scroll"><table class="a-table">
-    <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th><th>Bookings</th><th>Paid total</th></tr></thead>
+    <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th><th>Paid bookings</th><th>Total paid</th></tr></thead>
     <tbody>
       {#each rows as u (u.id)}
         <tr><td><b>{u.name || '—'}</b></td><td>{u.email || '—'}</td><td>{u.phone || '—'}</td>

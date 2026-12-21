@@ -4,62 +4,64 @@
   import AppPage from '$lib/components/AppPage.svelte';
   import { destName } from '$lib/routes';
   import { naira } from '$lib/data';
-  import { draft, lastBooking } from '$lib/draft';
+  import { draft } from '$lib/draft';
   import { user } from '$lib/session';
-  import { createBooking } from '$lib/bookings';
+  import { auth } from '$lib/firebase';
 
-  let method = $state('park');
   let phone = $state('');
   let busy = $state(false);
   let error = $state('');
-  const methods = [
-    ['park', 'Pay at Park', 'Reserve now, pay the driver before departure', true],
-    ['card', 'Card (Paystack)', 'Online card payment', false],
-    ['transfer', 'Bank Transfer', 'Pay by transfer', false]
-  ];
+  let seatGone = $state(false);
 
   onMount(() => { if (!$draft) goto('/home'); });
   $effect(() => { if ($user === null && $draft) goto('/login'); });
+  $effect(() => { if ($user && !phone) phone = ''; });
 
   let total = $derived($draft ? $draft.fare * $draft.seats.length : 0);
 
-  async function confirm() {
-    error = ''; busy = true;
+  async function pay() {
+    error = ''; seatGone = false; busy = true;
     try {
-      const b = await createBooking($draft, $user, method, phone.trim());
-      lastBooking.set(b);
-      draft.set(null);
-      goto('/confirmation');
+      const token = await auth.currentUser.getIdToken();
+      const res = await fetch('/api/pay/init', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify({ driverId: $draft.driverId, date: $draft.date, seats: $draft.seats, phone: phone.trim() })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) { error = data.error ?? 'Could not start the payment.'; seatGone = res.status === 409; busy = false; return; }
+      window.location.href = data.authorization_url; // Paystack checkout
     } catch {
-      error = 'One of your seats was just taken, or the booking could not be saved. Please pick your seats again.';
+      error = 'Network problem. Check your connection and try again.';
+      busy = false;
     }
-    busy = false;
   }
 </script>
 
-<AppPage title="Payment" back="/booking">
+<AppPage title="Pay to Reserve" back="/booking">
   {#if $draft}
     <div class="sum">
       <div class="row"><span>Route</span><b>Lagos → {destName($draft.destination)}</b></div>
       <div class="row"><span>Driver</span><b>{$draft.driverName}</b></div>
       <div class="row"><span>Date</span><b>{$draft.date}</b></div>
-      <div class="row"><span>Seats</span><b>{$draft.seats.join(', ')}</b></div>
-      <div class="row tot"><span>Total</span><b>{naira(total)}</b></div>
+      <div class="row"><span>Seat{$draft.seats.length > 1 ? 's' : ''}</span><b>{$draft.seats.join(', ')}</b></div>
+      <div class="row"><span>{naira($draft.fare)} × {$draft.seats.length}</span><b></b></div>
+      <div class="row tot"><span>Total to pay</span><b>{naira(total)}</b></div>
     </div>
 
-    <label class="ph">Your phone number (so the driver can reach you)<input bind:value={phone} type="tel" required placeholder="e.g. 0803 000 0000" autocomplete="tel" /></label>
+    <label class="ph">Your phone number (so the driver can reach you)
+      <input bind:value={phone} type="tel" required placeholder="e.g. 0803 000 0000" autocomplete="tel" /></label>
 
-    <h2>Payment Method</h2>
-    {#each methods as [id, label, sub, ok]}
-      <button class="opt" class:on={method === id} class:off={!ok} disabled={!ok} onclick={() => (method = id)}>
-        <span class="radio" class:checked={method === id}></span>
-        <span class="t"><b>{label}</b><small>{ok ? sub : 'Coming soon'}</small></span>
-      </button>
-    {/each}
+    <div class="how">
+      <b>🔒 Secure online payment</b>
+      <p>Pay with card, bank transfer or USSD on the Paystack checkout. Your seats are reserved <b>only after payment succeeds</b>. They are held for 15 minutes while you pay.</p>
+    </div>
 
-    <p class="secure">🔒 Secure &amp; Encrypted</p>
     {#if error}<p class="err">{error}</p>{/if}
-    <button class="pay" disabled={busy || !$user || phone.trim().length < 7} onclick={confirm}>{busy ? 'Booking…' : `Confirm Booking • ${naira(total)}`}</button>
+    {#if seatGone}<a class="again" href="/booking?driver={$draft.driverId}&date={$draft.date}&pax={$draft.seats.length}">Choose seats again</a>{/if}
+    <button class="pay" disabled={busy || !$user || phone.trim().replace(/\D/g, '').length < 7} onclick={pay}>
+      {busy ? 'Opening checkout…' : `Pay ${naira(total)}`}
+    </button>
   {/if}
 </AppPage>
 
@@ -68,11 +70,7 @@
   .row { display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid #edf1ef; } .row:last-child { border: 0; } .row span { color: #6b7a77; }
   .tot b { font-size: 22px; color: #14602b; }
   .ph { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 13px; color: #6b7a77; } .ph input { border: 2px solid #e1e8e4; border-radius: 14px; padding: 13px; font-size: 16px; background: #fff; color: #14231f; }
-  h2 { margin: 6px 2px 0; font-size: 20px; color: #0d2a1b; }
-  .opt { display: flex; align-items: center; gap: 14px; background: #fff; border: 2px solid #e1e8e4; border-radius: 18px; padding: 16px; text-align: left; }
-  .opt.on { border-color: #14602b; background: #eaf6ee; } .opt.off { opacity: .55; }
-  .radio { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #b4beb9; } .radio.checked { border-color: #14602b; background: radial-gradient(#14602b 45%, #fff 50%); }
-  .t { display: flex; flex-direction: column; } .t b { font-size: 17px; } .t small { color: #6b7a77; }
-  .secure { text-align: center; color: #6b7a77; margin: 4px 0; } .err { color: #c0392b; font-weight: 600; margin: 0; }
-  .pay { margin-top: auto; background: #f57c10; color: #fff; font-size: 19px; font-weight: 700; height: 58px; border-radius: 40px; box-shadow: 0 8px 18px rgba(245,124,16,.3); } .pay:disabled { opacity: .6; }
+  .how { background: #eaf6ee; border-radius: 18px; padding: 14px 16px; color: #14602b; } .how p { margin: 6px 0 0; color: #3d4a47; font-size: 14px; line-height: 1.4; }
+  .err { color: #c0392b; font-weight: 600; margin: 0; } .again { background: #fff; border: 2px solid #14602b; color: #14602b; text-align: center; font-weight: 700; padding: 12px; border-radius: 30px; }
+  .pay { margin-top: auto; background: #f57c10; color: #fff; font-size: 20px; font-weight: 700; height: 58px; border-radius: 40px; box-shadow: 0 8px 18px rgba(245,124,16,.3); } .pay:disabled { opacity: .55; }
 </style>

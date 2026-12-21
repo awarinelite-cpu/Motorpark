@@ -12,17 +12,16 @@
   let busy = $state('');
   let msg = $state('');
 
-  let list = $derived($myBookings.filter((b) => b.date === date && b.status !== 'cancelled').sort((a, b) => a.seats[0] - b.seats[0]));
+  let list = $derived($myBookings.filter((b) => b.date === date).sort((a, b) => a.seats[0] - b.seats[0]));
   let seats = $derived(list.reduce((s, b) => s + b.seats.length, 0));
-  let due = $derived(list.filter((b) => b.status === 'pending').reduce((s, b) => s + b.total, 0));
+  let fares = $derived(list.reduce((s, b) => s + b.total, 0));
   let wa = (n) => { const d = (n ?? '').replace(/\D/g, ''); return d ? 'https://wa.me/' + (d.startsWith('0') ? '234' + d.slice(1) : d) : ''; };
 
   async function patch(b, data) { busy = b.id; msg = ''; try { await updateDoc(doc(db, 'bookings', b.id), data); } catch { msg = 'Could not save. Check your connection.'; } busy = ''; }
   const board = (b) => patch(b, { boarded: !b.boarded });
-  const collect = (b) => confirm(`Confirm you received ${naira(b.total)} from ${b.passengerName || 'this passenger'}?`) && patch(b, { status: 'paid' });
 </script>
 
-<DriverShell title="Passengers" sub="{seats} seat{seats === 1 ? '' : 's'} booked • {naira(due)} to collect">
+<DriverShell title="Passengers" sub="{seats} paid seat{seats === 1 ? '' : 's'} • {naira(fares)} received">
   <DateBar bind:date />
   {#if msg}<p class="err">{msg}</p>{/if}
 
@@ -31,9 +30,9 @@
       <div class="top">
         <span class="seat">{b.seats.join(', ')}</span>
         <div class="who"><b>{b.passengerName || b.passengerEmail || 'Passenger'}</b><small>{b.seats.length} seat{b.seats.length > 1 ? 's' : ''} • #{b.ref}</small></div>
-        <span class="d-pill {b.status}">{b.status === 'pending' ? 'Unpaid' : 'Paid'}</span>
+        <span class="d-pill paid">Paid</span>
       </div>
-      <div class="amt"><span class="d-muted">Fare</span><b>{naira(b.total)}</b></div>
+      <div class="amt"><span class="d-muted">Fare paid online</span><b>{naira(b.total)}</b></div>
       {#if b.passengerPhone}
         <div class="call">
           <a class="d-btn green sm" href="tel:{b.passengerPhone}">📞 Call</a>
@@ -43,7 +42,6 @@
       {/if}
       <div class="acts">
         <button class="d-btn sm" class:ghost={b.boarded} disabled={busy === b.id} onclick={() => board(b)}>{b.boarded ? '✓ Boarded' : 'Mark boarded'}</button>
-        {#if b.status === 'pending'}<button class="d-btn green sm" disabled={busy === b.id} onclick={() => collect(b)}>Cash received</button>{/if}
       </div>
     </div>
   {:else}

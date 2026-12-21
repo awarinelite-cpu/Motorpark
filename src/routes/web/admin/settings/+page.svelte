@@ -50,7 +50,7 @@
         <tr><td class="a-muted">Origin</td><td><b>Lagos</b></td></tr>
         <tr><td class="a-muted">Destinations</td><td><b>{DESTINATIONS.map((d) => d.name).join(', ')}</b></td></tr>
         <tr><td class="a-muted">Active drivers</td><td><b>{$drivers.filter((d) => d.active).length}</b></td></tr>
-        <tr><td class="a-muted">Payment</td><td><b>Pay at park (admin marks paid)</b></td></tr>
+        <tr><td class="a-muted">Payment</td><td><b>Online via Paystack (card, transfer, USSD)</b></td></tr>
       </tbody></table>
       <p class="a-muted" style="font-size:12px;margin:12px 0 0">Destinations are tied to each driver's account. To add another admin, set <code>role</code> to <code>admin</code> on their <code>users</code> document in Firebase.</p>
     </div>
