@@ -102,11 +102,11 @@
   .actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
   @media (max-width: 900px) {
-    .shell { grid-template-columns: 1fr; }
+    .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
     aside { position: sticky; top: 0; z-index: 20; height: auto; flex-direction: row; align-items: center; padding: 8px 10px; gap: 8px; overflow: visible; }
     .logo { margin: 0; font-size: 16px; } .logo small { display: none; }
     nav { flex-direction: row; overflow-x: auto; flex: 1; scrollbar-width: none; } nav a { white-space: nowrap; padding: 9px 12px; } nav a span { display: inline; }
-    .me { margin: 0; padding: 0; border: 0; flex-direction: row; align-items: center; } .me small { display: none; }
+    .me { margin: 0; padding: 0; border: 0; flex-direction: row; align-items: center; } .me small { display: none; } .me button { padding: 8px 12px; font-size: 13px; white-space: nowrap; }
     main { padding: 16px 14px 40px; } header h1 { font-size: 22px; }
   }
   @media (max-width: 520px) { nav a svg { display: none; } }

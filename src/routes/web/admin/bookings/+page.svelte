@@ -56,17 +56,17 @@
     {/if}
   </div>
 
-  <div class="a-panel"><div class="a-scroll"><table class="a-table">
+  <div class="a-panel"><div class="a-scroll"><table class="a-table stack">
     <thead><tr><th>Ref</th><th>Booked</th><th>Passenger</th><th>Trip</th><th>Driver</th><th>Seats</th><th>Total</th><th>Status</th><th></th></tr></thead>
     <tbody>
       {#each rows as b (b.id)}
         <tr>
-          <td><b>#{b.ref}</b></td>
-          <td class="a-muted">{fmtDateTime(ts(b.createdAt))}</td>
-          <td>{b.passengerName || '—'}<br /><span class="a-muted">{b.passengerPhone || b.passengerEmail || ''}</span></td>
-          <td>Lagos → {destName(b.destination)}<br /><span class="a-muted">{fmtDate(b.date)}</span></td>
-          <td>{b.driverName}</td><td>{b.seats.join(', ')}</td><td><b>{naira(b.total)}</b></td>
-          <td><span class="a-pill {b.status}">{b.status}</span></td>
+          <td data-label="Ref"><b>#{b.ref}</b></td>
+          <td data-label="Booked" class="a-muted">{fmtDateTime(ts(b.createdAt))}</td>
+          <td data-label="Passenger">{b.passengerName || '—'}<br /><span class="a-muted">{b.passengerPhone || b.passengerEmail || ''}</span></td>
+          <td data-label="Trip">Lagos → {destName(b.destination)}<br /><span class="a-muted">{fmtDate(b.date)}</span></td>
+          <td data-label="Driver">{b.driverName}</td><td data-label="Seats">{b.seats.join(', ')}</td><td data-label="Total"><b>{naira(b.total)}</b></td>
+          <td data-label="Status"><span class="a-pill {b.status}">{b.status}</span></td>
           <td><div class="a-row">
             {#if b.status === 'pending'}<button class="a-btn sm" disabled={busy === b.id} onclick={() => markPaid(b)}>Mark paid</button>{/if}
             {#if b.status !== 'cancelled'}<button class="a-btn danger sm" disabled={busy === b.id} onclick={() => cancel(b)}>Cancel</button>{/if}

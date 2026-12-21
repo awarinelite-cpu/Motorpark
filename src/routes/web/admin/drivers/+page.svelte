@@ -75,7 +75,7 @@
     </form>
   {/if}
 
-  <div class="a-panel"><div class="a-scroll"><table class="a-table">
+  <div class="a-panel"><div class="a-scroll"><table class="a-table stack">
     <thead><tr><th>Driver</th><th>Destination</th><th>Fare</th><th>Seats</th><th>Plate</th><th>Bookings</th><th>Paid revenue</th><th>Status</th><th></th></tr></thead>
     <tbody>
       {#each $drivers as d (d.id)}
@@ -90,10 +90,10 @@
           </div><p class="a-row"><button class="a-btn sm" onclick={save}>Save</button><button class="a-btn ghost sm" onclick={() => (editing = null)}>Cancel</button></p></td></tr>
         {:else}
           <tr>
-            <td><b>{d.name}</b><br /><span class="a-muted">{emailOf(d.id) || d.phone || ''}</span></td>
-            <td>Lagos → {destName(d.destination)}</td><td>{d.fare ? naira(d.fare) : '—'}</td><td>{d.seats ?? 18}</td><td>{d.plate || '—'}</td>
-            <td>{stats(d.id).trips}</td><td>{naira(stats(d.id).revenue)}</td>
-            <td><span class="a-pill" class:active={d.active} class:off={!d.active}>{d.active ? 'Active' : 'Disabled'}</span></td>
+            <td data-label="Driver"><b>{d.name}</b><br /><span class="a-muted">{emailOf(d.id) || d.phone || ''}</span></td>
+            <td data-label="Destination">Lagos → {destName(d.destination)}</td><td data-label="Fare">{d.fare ? naira(d.fare) : '—'}</td><td data-label="Seats">{d.seats ?? 18}</td><td data-label="Plate">{d.plate || '—'}</td>
+            <td data-label="Bookings">{stats(d.id).trips}</td><td data-label="Paid revenue">{naira(stats(d.id).revenue)}</td>
+            <td data-label="Status"><span class="a-pill" class:active={d.active} class:off={!d.active}>{d.active ? 'Active' : 'Disabled'}</span></td>
             <td><div class="a-row">
               <button class="a-btn ghost sm" onclick={() => (editing = { ...d, fare: d.fare ?? '', phone: d.phone ?? '', plate: d.plate ?? '' })}>Edit</button>
               <button class="a-btn ghost sm" onclick={() => toggle(d)}>{d.active ? 'Disable' : 'Enable'}</button>

@@ -44,7 +44,7 @@ service cloud.firestore {
 
     match /supportMessages/{id} {
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
-      allow read: if isAdmin();
+      allow read, update, delete: if isAdmin();
     }
   }
 }
