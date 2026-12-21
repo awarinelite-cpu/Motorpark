@@ -78,3 +78,22 @@ img, svg { max-width: 100%; }
   .a-table.stack td[colspan] { display: block; text-align: center; }
   .a-table.stack .a-row { min-width: 0; justify-content: flex-end; }
 }
+
+/* ---- driver app kit ---- */
+.d-card { background: #fff; border-radius: 22px; padding: 16px; box-shadow: 0 4px 16px rgba(20,60,40,.1); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.d-card h2 { margin: 0; font-size: 18px; color: #0d2a1b; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.d-card h2 a { font-size: 14px; color: #14804a; font-weight: 700; }
+.d-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.d-stat { background: #fff; border-radius: 18px; padding: 14px; box-shadow: 0 3px 12px rgba(20,60,40,.08); display: flex; flex-direction: column; gap: 2px; }
+.d-stat small { color: #6b7a77; font-weight: 600; font-size: 12px; } .d-stat b { font-size: 22px; color: #14602b; } .d-stat.warn b { color: #c47a00; }
+.d-pill { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; background: #fff4e5; color: #c47a00; text-transform: capitalize; }
+.d-pill.paid { background: #e6f4ea; color: #14602b; } .d-pill.cancelled { background: #f3e1e1; color: #a33; }
+.d-btn { background: #f57c10; color: #fff; font-weight: 700; font-size: 17px; height: 52px; border-radius: 40px; padding: 0 22px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 6px 14px rgba(245,124,16,.28); }
+.d-btn.green { background: #14602b; box-shadow: none; } .d-btn.ghost { background: #fff; color: #14602b; border: 2px solid #14602b; box-shadow: none; }
+.d-btn.sm { height: 40px; font-size: 14px; padding: 0 16px; } .d-btn:disabled { opacity: .55; }
+.d-muted { color: #6b7a77; } .d-empty { text-align: center; color: #8a928f; padding: 22px 8px; margin: 0; }
+.d-bar { height: 10px; background: #e1e8e4; border-radius: 6px; overflow: hidden; } .d-bar i { display: block; height: 100%; background: linear-gradient(90deg, #1f9d3a, #14602b); border-radius: 6px; }
+.d-date { display: flex; align-items: center; gap: 8px; }
+.d-date button { width: 42px; height: 42px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(20,60,40,.12); font-size: 20px; font-weight: 800; color: #14602b; }
+.d-date label { flex: 1; position: relative; background: #fff; border-radius: 24px; height: 42px; display: grid; place-items: center; font-weight: 700; color: #14231f; box-shadow: 0 2px 8px rgba(20,60,40,.12); }
+.d-date input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
