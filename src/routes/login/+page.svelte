@@ -1,7 +1,7 @@
 <script>
   import { goto } from '$app/navigation';
   import GreenBus from '$lib/components/GreenBus.svelte';
-  import { loginWithEmail, loginWithGoogle, friendlyError } from '$lib/auth';
+  import { loginWithEmail, loginWithGoogle, friendlyError, resetPassword } from '$lib/auth';
 
   let tab = $state('phone');
   let identifier = $state('');
@@ -28,6 +28,11 @@
     error = ''; busy = true;
     try { goto(await loginWithGoogle()); } catch (err) { error = friendlyError(err); }
     busy = false;
+  }
+  async function forgot(e) {
+    e.preventDefault(); error = '';
+    if (tab !== 'email' || !identifier.includes('@')) { error = 'Enter your email address under Login with Email, then tap Forgot Password.'; return; }
+    try { await resetPassword(identifier.trim()); error = 'Password reset email sent. Check your inbox.'; } catch { error = 'Could not send the reset email. Check the address.'; }
   }
   const soon = (n) => (error = `${n} sign-in is coming soon.`);
 </script>
@@ -89,7 +94,7 @@
 
       <div class="opts">
         <label class="rem"><input type="checkbox" bind:checked={remember} /><span class="box">✓</span> Remember Me</label>
-        <a href="/login" class="forgot">Forgot Password?</a>
+        <a href="/login" class="forgot" onclick={forgot}>Forgot Password?</a>
       </div>
 
       {#if error}<p class="err" role="alert">{error}</p>{/if}
@@ -103,7 +108,7 @@
         <button type="button" onclick={() => soon('WhatsApp')}><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#25d366" stroke-width="2"><path d="M3 21l1.600-4.600A9 9 0 1112 21a9 9 0 01-4.400-1.200z" /><path d="M9 8c0 4 3 7 7 7l1-2-2-1-1 1c-1-.4-2-1.400-2.400-2.400l1-1-1-2z" fill="#25d366" stroke="none" /></svg>WhatsApp</button>
       </div>
 
-      <p class="signup">Don't have an account? <a href="/login">Sign Up</a></p>
+      <p class="signup">Don't have an account? <a href="/signup">Sign Up</a></p>
     </form>
 
     <section class="safe">

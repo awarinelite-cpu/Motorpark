@@ -57,7 +57,7 @@
           </div>
         {/each}
       </div>
-      <a class="start" href="/login">Get Started <b>›</b></a>
+      <a class="start" href="/signup">Get Started <b>›</b></a>
       <a class="signin" href="/login">Sign In</a>
     </section>
 

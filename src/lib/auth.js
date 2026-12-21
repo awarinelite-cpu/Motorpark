@@ -50,3 +50,24 @@ export function friendlyError(e) {
   if (c.includes('popup-closed')) return 'Sign-in was cancelled.';
   return 'Could not sign in. Please try again.';
 }
+
+import { createUserWithEmailAndPassword, updateProfile, sendPasswordResetEmail } from 'firebase/auth';
+
+export async function signUpWithEmail({ name, phone, email, password }) {
+  await setPersistence(auth, browserLocalPersistence);
+  const { user } = await createUserWithEmailAndPassword(auth, email, password);
+  await updateProfile(user, { displayName: name });
+  await setDoc(doc(db, 'users', user.uid), { role: 'passenger', name, phone, email, createdAt: serverTimestamp() });
+  return '/home';
+}
+
+export const resetPassword = (email) => sendPasswordResetEmail(auth, email);
+
+export function signupError(e) {
+  const c = e?.code ?? '';
+  if (c.includes('email-already-in-use')) return 'That email already has an account. Try logging in.';
+  if (c.includes('weak-password')) return 'Password must be at least 6 characters.';
+  if (c.includes('invalid-email')) return 'Enter a valid email address.';
+  if (c.includes('operation-not-allowed')) return 'Email sign-up is not enabled yet.';
+  return 'Could not create your account. Please try again.';
+}
