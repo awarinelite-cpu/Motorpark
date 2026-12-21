@@ -57,7 +57,12 @@ export async function signUpWithEmail({ name, phone, email, password }) {
   await setPersistence(auth, browserLocalPersistence);
   const { user } = await createUserWithEmailAndPassword(auth, email, password);
   await updateProfile(user, { displayName: name });
-  await setDoc(doc(db, 'users', user.uid), { role: 'passenger', name, phone, email, createdAt: serverTimestamp() });
+  try {
+    await setDoc(doc(db, 'users', user.uid), { role: 'passenger', name, phone, email, createdAt: serverTimestamp() });
+  } catch (e) {
+    // Auth account exists; profile doc is created on next login by homeFor()
+    console.error('Profile save failed', e);
+  }
   return '/home';
 }
 
@@ -69,5 +74,11 @@ export function signupError(e) {
   if (c.includes('weak-password')) return 'Password must be at least 6 characters.';
   if (c.includes('invalid-email')) return 'Enter a valid email address.';
   if (c.includes('operation-not-allowed')) return 'Email sign-up is not enabled yet.';
-  return 'Could not create your account. Please try again.';
+  if (c.includes('network-request-failed')) return 'Network problem. Check your internet and try again.';
+  if (c.includes('invalid-api-key') || c.includes('api-key-not-valid')) return 'App configuration error (invalid Firebase API key). Check the Vercel environment variables.';
+  if (c.includes('configuration-not-found')) return 'Firebase Authentication is not set up yet. Enable it in the Firebase console.';
+  if (c.includes('unauthorized-domain')) return 'This website domain is not authorised in Firebase (Authentication > Settings > Authorized domains).';
+  if (c.includes('too-many-requests')) return 'Too many attempts. Please wait a few minutes and try again.';
+  console.error('Signup error', e);
+  return `Could not create your account (${c || e?.message || 'unknown error'}). Please try again.`;
 }
